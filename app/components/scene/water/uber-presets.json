@@ -1,0 +1,2309 @@
+{
+  "source": "norio/three-stylized-water",
+  "sourceCommit": "47cc9020e3926e648cef247687209f16736d078b",
+  "demoDefault": "tropical",
+  "shaderProperties": {
+    "_Color_Shallow": {
+      "type": "Color",
+      "displayName": "Color_Shallow",
+      "default": "(0.2269659, 0.822786, 0.4507858, 0)",
+      "attrs": [
+        "HDR"
+      ]
+    },
+    "_Color_Deep": {
+      "type": "Color",
+      "displayName": "Color_Deep",
+      "default": "(0, 0.2541522, 0.4507858, 1)",
+      "attrs": [
+        "HDR"
+      ]
+    },
+    "_Water_Depth": {
+      "type": "Float",
+      "displayName": "Water_Depth",
+      "default": "0.3",
+      "attrs": []
+    },
+    "_WorldSpaceDepth": {
+      "type": "Float",
+      "displayName": "WorldSpaceDepth",
+      "default": "1",
+      "attrs": [
+        "ToggleUI"
+      ]
+    },
+    "_DistanceMask_Start": {
+      "type": "Float",
+      "displayName": "DistanceMask_Start",
+      "default": "5",
+      "attrs": []
+    },
+    "_DistanceMask_Fade": {
+      "type": "Float",
+      "displayName": "DistanceMask_Fade",
+      "default": "10",
+      "attrs": []
+    },
+    "_ShoreFade": {
+      "type": "Float",
+      "displayName": "ShoreFade",
+      "default": "1",
+      "attrs": [
+        "ToggleUI"
+      ]
+    },
+    "_ShoreFade_Smoothness": {
+      "type": "Range(0, 1)",
+      "displayName": "ShoreFade_Smoothness",
+      "default": "0.2",
+      "attrs": []
+    },
+    "_Enable_SurfaceFoam": {
+      "type": "Float",
+      "displayName": "Enable_SurfaceFoam",
+      "default": "1",
+      "attrs": [
+        "ToggleUI"
+      ]
+    },
+    "_SurfFoam_Color": {
+      "type": "Color",
+      "displayName": "SurfFoam_Color",
+      "default": "(1, 1, 1, 1)",
+      "attrs": []
+    },
+    "_SurfFoam_Map": {
+      "type": "2D",
+      "displayName": "SurfFoam_Map",
+      "default": "\"white\" {}",
+      "attrs": [
+        "NoScaleOffset"
+      ]
+    },
+    "_SurfFoam_AlphaBlend": {
+      "type": "Range(0, 1)",
+      "displayName": "SurfFoam_AlphaBlend",
+      "default": "0",
+      "attrs": []
+    },
+    "_Invert_SurfFoam": {
+      "type": "Float",
+      "displayName": "Invert_SurfFoam",
+      "default": "0",
+      "attrs": [
+        "ToggleUI"
+      ]
+    },
+    "_SurfFoam_Pan": {
+      "type": "Vector",
+      "displayName": "SurfFoam_Pan",
+      "default": "(0.1, 0.1, 0, 0)",
+      "attrs": []
+    },
+    "_SurfFoam_Scale": {
+      "type": "Float",
+      "displayName": "SurfFoam_Scale",
+      "default": "3",
+      "attrs": []
+    },
+    "_SurfFoam_Tile": {
+      "type": "Vector",
+      "displayName": "SurfFoam_Tile",
+      "default": "(1, 1, 0, 0)",
+      "attrs": []
+    },
+    "_SurfFoam_Edge": {
+      "type": "Range(0, 1)",
+      "displayName": "SurfFoam_Edge",
+      "default": "0.1",
+      "attrs": []
+    },
+    "_SurfFoam_EdgeSmooth": {
+      "type": "Range(0, 1)",
+      "displayName": "SurfFoam_EdgeSmooth",
+      "default": "0.2",
+      "attrs": []
+    },
+    "_SurfaceDistortion_Map": {
+      "type": "2D",
+      "displayName": "SurfaceDistortion_Map",
+      "default": "\"white\" {}",
+      "attrs": [
+        "NoScaleOffset"
+      ]
+    },
+    "_SurfaceDistortion_Scale": {
+      "type": "Float",
+      "displayName": "SurfaceDistortion_Scale",
+      "default": "1",
+      "attrs": []
+    },
+    "_SurfaceDistortion_Strength": {
+      "type": "Float",
+      "displayName": "SurfaceDistortion_Strength",
+      "default": "0.1",
+      "attrs": []
+    },
+    "_SurfaceDistortion_Pan": {
+      "type": "Vector",
+      "displayName": "SurfaceDistortion_Pan",
+      "default": "(1, 1, 0, 0)",
+      "attrs": []
+    },
+    "_Enable_Intersection": {
+      "type": "Float",
+      "displayName": "Enable_Intersection",
+      "default": "0",
+      "attrs": [
+        "ToggleUI"
+      ]
+    },
+    "_InterSec_Color": {
+      "type": "Color",
+      "displayName": "InterSec_Color",
+      "default": "(1, 1, 1, 1)",
+      "attrs": []
+    },
+    "_InterSec_Width": {
+      "type": "Float",
+      "displayName": "InterSec_Width",
+      "default": "0.5",
+      "attrs": []
+    },
+    "_InterSec_Foam_Mask": {
+      "type": "2D",
+      "displayName": "InterSec_Foam_Mask",
+      "default": "\"white\" {}",
+      "attrs": [
+        "NoScaleOffset"
+      ]
+    },
+    "_InterSec_Dissolve": {
+      "type": "Float",
+      "displayName": "InterSec_Dissolve",
+      "default": "1.6",
+      "attrs": []
+    },
+    "_InterSec_Foam_Invert": {
+      "type": "Float",
+      "displayName": "InterSec_Foam_Invert",
+      "default": "0",
+      "attrs": [
+        "ToggleUI"
+      ]
+    },
+    "_InterSec_Foam_Scale": {
+      "type": "Float",
+      "displayName": "InterSec_Foam_Scale",
+      "default": "4",
+      "attrs": []
+    },
+    "_InterSec_Foam_Tile": {
+      "type": "Vector",
+      "displayName": "InterSec_Foam_Tile",
+      "default": "(1, 1, 0, 0)",
+      "attrs": []
+    },
+    "_InterSec_Foam_Pan": {
+      "type": "Vector",
+      "displayName": "InterSec_Foam_Pan",
+      "default": "(0, 0, 0, 0)",
+      "attrs": []
+    },
+    "_InterSec_Foam_Distortion": {
+      "type": "Float",
+      "displayName": "InterSec_Foam_Distortion",
+      "default": "3",
+      "attrs": []
+    },
+    "_InterSec_Foam_Smooth": {
+      "type": "Range(0, 1)",
+      "displayName": "InterSec_Foam_Smooth",
+      "default": "0.01",
+      "attrs": []
+    },
+    "_InterSec_GradientDissolve": {
+      "type": "Float",
+      "displayName": "InterSec_GradientDissolve",
+      "default": "0",
+      "attrs": [
+        "ToggleUI"
+      ]
+    },
+    "_InterSec_Edge_Fade": {
+      "type": "Range(0, 1)",
+      "displayName": "InterSec_Edge_Fade",
+      "default": "0",
+      "attrs": []
+    },
+    "_ENABLESHORELINE": {
+      "type": "Float",
+      "displayName": "EnableShoreLine",
+      "default": "0",
+      "attrs": [
+        "Toggle(_ENABLESHORELINE)"
+      ]
+    },
+    "_SL_Color": {
+      "type": "Color",
+      "displayName": "SL_Color",
+      "default": "(1, 1, 1, 1)",
+      "attrs": []
+    },
+    "_SL_WaterDepth": {
+      "type": "Float",
+      "displayName": "SL_WaterDepth",
+      "default": "0.3",
+      "attrs": []
+    },
+    "_SL_Speed": {
+      "type": "Float",
+      "displayName": "SL_Speed",
+      "default": "0.05",
+      "attrs": []
+    },
+    "_SL_Ammount": {
+      "type": "Float",
+      "displayName": "SL_Ammount",
+      "default": "5",
+      "attrs": []
+    },
+    "_SL_Thickness": {
+      "type": "Range(0, 1)",
+      "displayName": "SL_Thickness",
+      "default": "0.3",
+      "attrs": []
+    },
+    "_SL_CenterMask": {
+      "type": "Range(0, 1)",
+      "displayName": "SL_CenterMask",
+      "default": "0.5",
+      "attrs": []
+    },
+    "_SL_CenterMaskFade": {
+      "type": "Range(0, 1)",
+      "displayName": "SL_CenterMaskFade",
+      "default": "0",
+      "attrs": []
+    },
+    "_SL_Dissolve_Mask": {
+      "type": "2D",
+      "displayName": "SL_Dissolve_Mask",
+      "default": "\"white\" {}",
+      "attrs": [
+        "NoScaleOffset"
+      ]
+    },
+    "_SL_Dissolve": {
+      "type": "Float",
+      "displayName": "SL_Dissolve",
+      "default": "0.7",
+      "attrs": []
+    },
+    "_SL_GradientDissolve": {
+      "type": "Range(-1, 1)",
+      "displayName": "SL_Dissolve_ShoreGradient",
+      "default": "0",
+      "attrs": []
+    },
+    "_SL_MaskPan": {
+      "type": "Vector",
+      "displayName": "SL_MaskPan",
+      "default": "(0.01, 0, 0, 0)",
+      "attrs": []
+    },
+    "_SL_MaskScale": {
+      "type": "Float",
+      "displayName": "SL_MaskScale",
+      "default": "4",
+      "attrs": []
+    },
+    "_SL_MaskTile": {
+      "type": "Vector",
+      "displayName": "SL_MaskTile",
+      "default": "(1, 1, 0, 0)",
+      "attrs": []
+    },
+    "_SL_EnableTrail": {
+      "type": "Float",
+      "displayName": "SL_EnableTrail",
+      "default": "0",
+      "attrs": [
+        "ToggleUI"
+      ]
+    },
+    "_SL_Trail_Fade": {
+      "type": "Range(0, 2)",
+      "displayName": "SL_Trail_Fade",
+      "default": "1",
+      "attrs": []
+    },
+    "_ENABLE_UNDERWATERLAYER": {
+      "type": "Float",
+      "displayName": "Enable_UnderWaterLayer",
+      "default": "0",
+      "attrs": [
+        "Toggle(_ENABLE_UNDERWATERLAYER)"
+      ]
+    },
+    "_UnderWater_Depth": {
+      "type": "Float",
+      "displayName": "UnderWater_Depth",
+      "default": "-4",
+      "attrs": []
+    },
+    "_ConformToGeometry": {
+      "type": "Float",
+      "displayName": "ConformToGeometry",
+      "default": "1",
+      "attrs": [
+        "ToggleUI"
+      ]
+    },
+    "_Underwater_Color": {
+      "type": "Color",
+      "displayName": "Underwater_Color",
+      "default": "(0, 0, 0, 0.5019608)",
+      "attrs": []
+    },
+    "_UnderWater_ScaleModifier": {
+      "type": "Range(-2, 2)",
+      "displayName": "UnderWater_ScaleModifier",
+      "default": "0",
+      "attrs": []
+    },
+    "_UnderWater_Start": {
+      "type": "Float",
+      "displayName": "UnderWater_Start",
+      "default": "5",
+      "attrs": []
+    },
+    "_Underwater_Fade": {
+      "type": "Float",
+      "displayName": "Underwater_Fade",
+      "default": "15",
+      "attrs": []
+    },
+    "_ENABLENORMAL": {
+      "type": "Float",
+      "displayName": "EnableNormal",
+      "default": "0",
+      "attrs": [
+        "Toggle(_ENABLENORMAL)"
+      ]
+    },
+    "_Normal_Map": {
+      "type": "2D",
+      "displayName": "Normal_Map",
+      "default": "\"bump\" {}",
+      "attrs": [
+        "Normal",
+        "NoScaleOffset"
+      ]
+    },
+    "_Normal_Strength": {
+      "type": "Float",
+      "displayName": "Normal_Strength",
+      "default": "0.1",
+      "attrs": []
+    },
+    "_Normal_Pan": {
+      "type": "Float",
+      "displayName": "Normal_Pan",
+      "default": "0.1",
+      "attrs": []
+    },
+    "_Normal_Scale": {
+      "type": "Float",
+      "displayName": "Normal_Scale",
+      "default": "5",
+      "attrs": []
+    },
+    "_Normal_DistanceStrength": {
+      "type": "Float",
+      "displayName": "Normal_DistanceStrength",
+      "default": "0.01",
+      "attrs": []
+    },
+    "_ShadowColor": {
+      "type": "Color",
+      "displayName": "ShadowColor",
+      "default": "(0, 0, 0, 0.6)",
+      "attrs": []
+    },
+    "_Specular_Color": {
+      "type": "Color",
+      "displayName": "Specular_Color",
+      "default": "(1, 1, 1, 1)",
+      "attrs": [
+        "HDR"
+      ]
+    },
+    "_Specular_Spread": {
+      "type": "Range(0, 1)",
+      "displayName": "Specular_Spread",
+      "default": "0",
+      "attrs": []
+    },
+    "_Specular_Hardness": {
+      "type": "Range(0, 1)",
+      "displayName": "Specular_Hardness",
+      "default": "0",
+      "attrs": []
+    },
+    "_Specular_Size": {
+      "type": "Range(0, 1)",
+      "displayName": "Specular_Size",
+      "default": "1",
+      "attrs": []
+    },
+    "_ENABLEPLANERREFLECTION": {
+      "type": "Float",
+      "displayName": "EnablePlanerReflection",
+      "default": "0",
+      "attrs": [
+        "Toggle(_ENABLEPLANERREFLECTION)"
+      ]
+    },
+    "_Reflection_Strength": {
+      "type": "Range(0, 1)",
+      "displayName": "Reflection_Strength",
+      "default": "1",
+      "attrs": []
+    },
+    "_Reflection_Fresnel": {
+      "type": "Float",
+      "displayName": "Reflection_Fresnel",
+      "default": "1",
+      "attrs": []
+    },
+    "_Reflection_Distortion": {
+      "type": "Float",
+      "displayName": "Reflection_Distortion",
+      "default": "0",
+      "attrs": []
+    },
+    "_ENABLEREFRACTION": {
+      "type": "Float",
+      "displayName": "EnableRefraction",
+      "default": "0",
+      "attrs": [
+        "Toggle(_ENABLEREFRACTION)"
+      ]
+    },
+    "_Refraction_Strength": {
+      "type": "Float",
+      "displayName": "Refraction_Strength",
+      "default": "0.5",
+      "attrs": []
+    },
+    "_Refraction_Distance_Strength": {
+      "type": "Float",
+      "displayName": "Refraction_Distance_Strength",
+      "default": "0.1",
+      "attrs": []
+    },
+    "_Refraction_Distance_Fade": {
+      "type": "Float",
+      "displayName": "Refraction_Distance_Fade",
+      "default": "0.5",
+      "attrs": []
+    },
+    "_ENABLECAUSTICS": {
+      "type": "Float",
+      "displayName": "EnableCaustics",
+      "default": "0",
+      "attrs": [
+        "Toggle(_ENABLECAUSTICS)"
+      ]
+    },
+    "_Caustics_Depth": {
+      "type": "Float",
+      "displayName": "Caustics_Depth",
+      "default": "-4",
+      "attrs": []
+    },
+    "_Caustics_Map": {
+      "type": "2D",
+      "displayName": "Caustics_Map",
+      "default": "\"white\" {}",
+      "attrs": [
+        "NoScaleOffset"
+      ]
+    },
+    "_Caustics_Pan": {
+      "type": "Float",
+      "displayName": "Caustics_Pan",
+      "default": "0.1",
+      "attrs": []
+    },
+    "_Caustics_Scale": {
+      "type": "Float",
+      "displayName": "Caustics_Scale",
+      "default": "1",
+      "attrs": []
+    },
+    "_Caustics_Strength": {
+      "type": "Float",
+      "displayName": "Caustics_Strength",
+      "default": "1",
+      "attrs": []
+    },
+    "_Caustics_Distortion_Map": {
+      "type": "2D",
+      "displayName": "Caustics_Distortion_Map",
+      "default": "\"white\" {}",
+      "attrs": [
+        "NoScaleOffset"
+      ]
+    },
+    "_Caustics_Distortion_Strength": {
+      "type": "Float",
+      "displayName": "Caustics_Distortion_Strength",
+      "default": "3",
+      "attrs": []
+    },
+    "_Caustics_Distortion_Scale": {
+      "type": "Float",
+      "displayName": "Caustics_Distortion_Scale",
+      "default": "2",
+      "attrs": []
+    },
+    "_Caustics_Start": {
+      "type": "Float",
+      "displayName": "Caustics_Start",
+      "default": "5",
+      "attrs": []
+    },
+    "_Caustics_Fade": {
+      "type": "Float",
+      "displayName": "Caustics_Fade",
+      "default": "5",
+      "attrs": []
+    },
+    "_ENABLEWAVE": {
+      "type": "Float",
+      "displayName": "EnableWave",
+      "default": "0",
+      "attrs": [
+        "Toggle(_ENABLEWAVE)"
+      ]
+    },
+    "_Wave_Top_Color": {
+      "type": "Color",
+      "displayName": "Wave_Top_Color",
+      "default": "(0.2982912, 0.9207434, 0.9245283, 1)",
+      "attrs": []
+    },
+    "_1st_Wave_Length": {
+      "type": "Float",
+      "displayName": "1st_Wave_Length",
+      "default": "3",
+      "attrs": []
+    },
+    "_1st_Wave_Height": {
+      "type": "Float",
+      "displayName": "1st_Wave_Height",
+      "default": "0.01",
+      "attrs": []
+    },
+    "_1st_Wave_Speed": {
+      "type": "Float",
+      "displayName": "1st_Wave_Speed",
+      "default": "1",
+      "attrs": []
+    },
+    "_1st_Wave_Direction": {
+      "type": "Vector",
+      "displayName": "1st_Wave_Direction",
+      "default": "(1, 0, 0, 0)",
+      "attrs": []
+    },
+    "_1st_Wave_Sharpness": {
+      "type": "Float",
+      "displayName": "1st_Wave_Sharpness",
+      "default": "0.3",
+      "attrs": []
+    },
+    "_2nd_Wave_Length": {
+      "type": "Float",
+      "displayName": "2nd_Wave_Length",
+      "default": "5",
+      "attrs": []
+    },
+    "_2nd_Wave_Height": {
+      "type": "Float",
+      "displayName": "2nd_Wave_Height",
+      "default": "0.015",
+      "attrs": []
+    },
+    "_2nd_Wave_Speed": {
+      "type": "Float",
+      "displayName": "2nd_Wave_Speed",
+      "default": "1.3",
+      "attrs": []
+    },
+    "_2nd_Wave_Sharpness": {
+      "type": "Float",
+      "displayName": "2nd_Wave_Sharpness",
+      "default": "0.3",
+      "attrs": []
+    },
+    "_2nd_Wave_Direction": {
+      "type": "Vector",
+      "displayName": "2nd_Wave_Direction",
+      "default": "(-1, 0, 1, 0)",
+      "attrs": []
+    }
+  },
+  "presets": {
+    "anime": {
+      "keywords": [
+        "_ENABLENORMAL",
+        "_ENABLEPLANERREFLECTION",
+        "_ENABLEREFRACTION",
+        "_ENABLE_UNDERWATERLAYER"
+      ],
+      "floats": {
+        "_1st_Wave_Height": 0.01,
+        "_1st_Wave_Length": 3,
+        "_1st_Wave_Sharpness": 0.3,
+        "_1st_Wave_Speed": 1,
+        "_2nd_Wave_Height": 0.015,
+        "_2nd_Wave_Length": 5,
+        "_2nd_Wave_Sharpness": 0.3,
+        "_2nd_Wave_Speed": 1.3,
+        "_Caustics_Depth": -4,
+        "_Caustics_Distortion_Scale": 2,
+        "_Caustics_Distortion_Strength": 3,
+        "_Caustics_Fade": 5,
+        "_Caustics_Pan": 0.1,
+        "_Caustics_Scale": 1,
+        "_Caustics_Start": 5,
+        "_Caustics_Strength": 4.33,
+        "_ConformToGeometry": 1,
+        "_DistanceMask_Fade": 10,
+        "_DistanceMask_Start": 5,
+        "_ENABLECAUSTICS": 0,
+        "_ENABLENORMAL": 1,
+        "_ENABLEPLANERREFLECTION": 1,
+        "_ENABLEREFRACTION": 1,
+        "_ENABLESHORELINE": 0,
+        "_ENABLEWAVE": 0,
+        "_ENABLE_UNDERWATERLAYER": 1,
+        "_Enable_Intersection": 1,
+        "_Enable_SurfaceFoam": 1,
+        "_InterSec_Dissolve": 1.88,
+        "_InterSec_Edge_Fade": 0,
+        "_InterSec_Foam_Distortion": 0.1,
+        "_InterSec_Foam_Invert": 1,
+        "_InterSec_Foam_Scale": 3.75,
+        "_InterSec_Foam_Smooth": 0,
+        "_InterSec_GradientDissolve": 1,
+        "_InterSec_Width": 0.45,
+        "_Invert_SurfFoam": 0,
+        "_Normal_DistanceStrength": 0.2,
+        "_Normal_Pan": 1.03,
+        "_Normal_Scale": 5,
+        "_Normal_Strength": 0.7,
+        "_Reflection_Distortion": 3,
+        "_Reflection_Fresnel": 3.32,
+        "_Reflection_Strength": 1,
+        "_Refraction_Distance_Fade": 0.2,
+        "_Refraction_Distance_Strength": 0.1,
+        "_Refraction_Strength": 2,
+        "_SL_Ammount": 5,
+        "_SL_CenterMask": 0.5,
+        "_SL_CenterMaskFade": 0,
+        "_SL_Dissolve": 0.7,
+        "_SL_EnableTrail": 0,
+        "_SL_GradientDissolve": 0,
+        "_SL_MaskScale": 4,
+        "_SL_Speed": 0.05,
+        "_SL_Thickness": 0.3,
+        "_SL_Trail_Fade": 1,
+        "_SL_WaterDepth": 0.3,
+        "_ShoreFade": 0,
+        "_ShoreFade_Smoothness": 0.2,
+        "_Specular_Hardness": 1,
+        "_Specular_Size": 0.365,
+        "_Specular_Spread": 0.019,
+        "_SurfFoam_AlphaBlend": 0,
+        "_SurfFoam_Edge": 0.277,
+        "_SurfFoam_EdgeSmooth": 0.098,
+        "_SurfFoam_Scale": 3,
+        "_SurfaceDistortion_Scale": 1,
+        "_SurfaceDistortion_Strength": 0.2,
+        "_UnderWater_Depth": -3,
+        "_UnderWater_ScaleModifier": 0,
+        "_UnderWater_Start": 5,
+        "_Underwater_Fade": 15,
+        "_Water_Depth": 0.5,
+        "_WorldSpaceDepth": 1
+      },
+      "vectors": {
+        "_1st_Wave_Direction": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "_2nd_Wave_Direction": [
+          -1,
+          0,
+          1,
+          0
+        ],
+        "_InterSec_Foam_Pan": [
+          0.2,
+          0.5,
+          0,
+          0
+        ],
+        "_InterSec_Foam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SL_MaskPan": [
+          0.01,
+          0,
+          0,
+          0
+        ],
+        "_SL_MaskTile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfFoam_Pan": [
+          0.2,
+          0.1,
+          0,
+          0
+        ],
+        "_SurfFoam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfaceDistortion_Pan": [
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "colors": {
+        "_Color_Deep": [
+          0,
+          0.15005267,
+          0.645,
+          1
+        ],
+        "_Color_Shallow": [
+          0.12156862,
+          1,
+          0.9824349,
+          1
+        ],
+        "_InterSec_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_SL_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_ShadowColor": [
+          0,
+          0,
+          0,
+          0.46666667
+        ],
+        "_Specular_Color": [
+          68.5935,
+          68.5935,
+          68.5935,
+          1
+        ],
+        "_SurfFoam_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_Underwater_Color": [
+          0.32941175,
+          0.6156863,
+          0.8117648,
+          0.37254903
+        ],
+        "_Wave_Top_Color": [
+          0.29829118,
+          0.9207434,
+          0.9245283,
+          1
+        ]
+      },
+      "textures": {
+        "_Caustics_Distortion_Map": null,
+        "_Caustics_Map": "Caustic 3.png",
+        "_InterSec_Foam_Mask": "Noise 8.png",
+        "_Normal_Map": "Normal 2.png",
+        "_SL_Dissolve_Mask": null,
+        "_SurfFoam_Map": "Foam 1.png",
+        "_SurfaceDistortion_Map": "Noise 2.png"
+      }
+    },
+    "clear": {
+      "keywords": [
+        "_ENABLECAUSTICS",
+        "_ENABLENORMAL",
+        "_ENABLEPLANERREFLECTION",
+        "_ENABLEREFRACTION"
+      ],
+      "floats": {
+        "_1st_Wave_Height": 0.01,
+        "_1st_Wave_Length": 3,
+        "_1st_Wave_Sharpness": 0.3,
+        "_1st_Wave_Speed": 1,
+        "_2nd_Wave_Height": 0.015,
+        "_2nd_Wave_Length": 5,
+        "_2nd_Wave_Sharpness": 0.3,
+        "_2nd_Wave_Speed": 1.3,
+        "_Caustics_Depth": -4,
+        "_Caustics_Distortion_Scale": 2.14,
+        "_Caustics_Distortion_Strength": 3,
+        "_Caustics_Fade": 10,
+        "_Caustics_Pan": 1.3,
+        "_Caustics_Scale": 2.76,
+        "_Caustics_Start": 1,
+        "_Caustics_Strength": 3,
+        "_ConformToGeometry": 0,
+        "_DistanceMask_Fade": 10,
+        "_DistanceMask_Start": 5,
+        "_ENABLECAUSTICS": 1,
+        "_ENABLENORMAL": 1,
+        "_ENABLEPLANERREFLECTION": 1,
+        "_ENABLEREFRACTION": 1,
+        "_ENABLESHORELINE": 0,
+        "_ENABLEWAVE": 0,
+        "_ENABLE_UNDERWATERLAYER": 0,
+        "_Enable_Intersection": 0,
+        "_Enable_SurfaceFoam": 0,
+        "_InterSec_Dissolve": 1.6,
+        "_InterSec_Edge_Fade": 0,
+        "_InterSec_Foam_Distortion": 3,
+        "_InterSec_Foam_Invert": 0,
+        "_InterSec_Foam_Scale": 4,
+        "_InterSec_Foam_Smooth": 0.01,
+        "_InterSec_GradientDissolve": 0,
+        "_InterSec_Width": 0.5,
+        "_Invert_SurfFoam": 0,
+        "_Normal_DistanceStrength": 0.2,
+        "_Normal_Pan": 1.5,
+        "_Normal_Scale": 5,
+        "_Normal_Strength": 0.49,
+        "_Reflection_Distortion": 1,
+        "_Reflection_Fresnel": 5,
+        "_Reflection_Strength": 1,
+        "_Refraction_Distance_Fade": 0.5,
+        "_Refraction_Distance_Strength": 0.1,
+        "_Refraction_Strength": 0.2,
+        "_SL_Ammount": 5,
+        "_SL_CenterMask": 0.5,
+        "_SL_CenterMaskFade": 0,
+        "_SL_Dissolve": 0.7,
+        "_SL_EnableTrail": 0,
+        "_SL_GradientDissolve": 0,
+        "_SL_MaskScale": 4,
+        "_SL_Speed": 0.05,
+        "_SL_Thickness": 0.3,
+        "_SL_Trail_Fade": 1,
+        "_SL_WaterDepth": 0.3,
+        "_ShoreFade": 1,
+        "_ShoreFade_Smoothness": 0.353,
+        "_Specular_Hardness": 0,
+        "_Specular_Size": 0,
+        "_Specular_Spread": 0,
+        "_SurfFoam_AlphaBlend": 0,
+        "_SurfFoam_Edge": 0.1,
+        "_SurfFoam_EdgeSmooth": 0.2,
+        "_SurfFoam_Scale": 3,
+        "_SurfaceDistortion_Scale": 1,
+        "_SurfaceDistortion_Strength": 0.03,
+        "_UnderWater_Depth": -4,
+        "_UnderWater_ScaleModifier": 0,
+        "_UnderWater_Start": 5,
+        "_Underwater_Fade": 15,
+        "_Water_Depth": 0.3,
+        "_WorldSpaceDepth": 1
+      },
+      "vectors": {
+        "_1st_Wave_Direction": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "_2nd_Wave_Direction": [
+          -1,
+          0,
+          1,
+          0
+        ],
+        "_InterSec_Foam_Pan": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "_InterSec_Foam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SL_MaskPan": [
+          0.01,
+          0,
+          0,
+          0
+        ],
+        "_SL_MaskTile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfFoam_Pan": [
+          0.01,
+          0.01,
+          0,
+          0
+        ],
+        "_SurfFoam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfaceDistortion_Pan": [
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "colors": {
+        "_Color_Deep": [
+          0,
+          0.2541522,
+          0.4507858,
+          0.7019608
+        ],
+        "_Color_Shallow": [
+          0.2269659,
+          0.822786,
+          0.4507858,
+          0
+        ],
+        "_InterSec_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_SL_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_ShadowColor": [
+          0,
+          0,
+          0,
+          0.36078432
+        ],
+        "_Specular_Color": [
+          47.93726,
+          47.93726,
+          47.93726,
+          1
+        ],
+        "_SurfFoam_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_Underwater_Color": [
+          0,
+          0,
+          0,
+          0.5019608
+        ],
+        "_Wave_Top_Color": [
+          0.29829118,
+          0.9207434,
+          0.9245283,
+          1
+        ]
+      },
+      "textures": {
+        "_Caustics_Distortion_Map": "Noise 2.png",
+        "_Caustics_Map": "Caustic 1.png",
+        "_InterSec_Foam_Mask": null,
+        "_Normal_Map": "Normal 1.png",
+        "_SL_Dissolve_Mask": null,
+        "_SurfFoam_Map": null,
+        "_SurfaceDistortion_Map": "Noise 1.png"
+      }
+    },
+    "genshin": {
+      "keywords": [
+        "_ENABLECAUSTICS",
+        "_ENABLENORMAL",
+        "_ENABLEPLANERREFLECTION",
+        "_ENABLEREFRACTION",
+        "_ENABLESHORELINE"
+      ],
+      "floats": {
+        "_1st_Wave_Height": 0.01,
+        "_1st_Wave_Length": 3,
+        "_1st_Wave_Sharpness": 0.3,
+        "_1st_Wave_Speed": 1,
+        "_2nd_Wave_Height": 0.015,
+        "_2nd_Wave_Length": 5,
+        "_2nd_Wave_Sharpness": 0.3,
+        "_2nd_Wave_Speed": 1.3,
+        "_Caustics_Depth": -4,
+        "_Caustics_Distortion_Scale": 2,
+        "_Caustics_Distortion_Strength": 3,
+        "_Caustics_Fade": 5,
+        "_Caustics_Pan": 2,
+        "_Caustics_Scale": 3,
+        "_Caustics_Start": 2,
+        "_Caustics_Strength": 0.5,
+        "_ConformToGeometry": 1,
+        "_DistanceMask_Fade": 10,
+        "_DistanceMask_Start": 5,
+        "_ENABLECAUSTICS": 1,
+        "_ENABLENORMAL": 1,
+        "_ENABLEPLANERREFLECTION": 1,
+        "_ENABLEREFRACTION": 1,
+        "_ENABLESHORELINE": 1,
+        "_ENABLEWAVE": 0,
+        "_ENABLE_UNDERWATERLAYER": 0,
+        "_Enable_Intersection": 0,
+        "_Enable_SurfaceFoam": 0,
+        "_InterSec_Dissolve": 1.6,
+        "_InterSec_Edge_Fade": 0,
+        "_InterSec_Foam_Distortion": 3,
+        "_InterSec_Foam_Invert": 0,
+        "_InterSec_Foam_Scale": 4,
+        "_InterSec_Foam_Smooth": 0.01,
+        "_InterSec_GradientDissolve": 0,
+        "_InterSec_Width": 0.5,
+        "_Invert_SurfFoam": 0,
+        "_Normal_DistanceStrength": 0.2,
+        "_Normal_Pan": 1.3,
+        "_Normal_Scale": 3,
+        "_Normal_Strength": 0.7,
+        "_Reflection_Distortion": 2.57,
+        "_Reflection_Fresnel": 6,
+        "_Reflection_Strength": 0.813,
+        "_Refraction_Distance_Fade": 0.5,
+        "_Refraction_Distance_Strength": 0.1,
+        "_Refraction_Strength": 0.5,
+        "_SL_Ammount": 5,
+        "_SL_CenterMask": 0.505,
+        "_SL_CenterMaskFade": 0.351,
+        "_SL_Dissolve": 1.17,
+        "_SL_EnableTrail": 0,
+        "_SL_GradientDissolve": 0.44,
+        "_SL_MaskScale": 0.91,
+        "_SL_Speed": -0.5,
+        "_SL_Thickness": 0.333,
+        "_SL_Trail_Fade": 0,
+        "_SL_WaterDepth": 0.5,
+        "_ShoreFade": 1,
+        "_ShoreFade_Smoothness": 0.167,
+        "_Specular_Hardness": 1,
+        "_Specular_Size": 0.479,
+        "_Specular_Spread": 0,
+        "_SurfFoam_AlphaBlend": 0,
+        "_SurfFoam_Edge": 0.1,
+        "_SurfFoam_EdgeSmooth": 0.2,
+        "_SurfFoam_Scale": 3,
+        "_SurfaceDistortion_Scale": 1,
+        "_SurfaceDistortion_Strength": 0.03,
+        "_UnderWater_Depth": -4,
+        "_UnderWater_ScaleModifier": 0,
+        "_UnderWater_Start": 5,
+        "_Underwater_Fade": 15,
+        "_Water_Depth": 0.3,
+        "_WorldSpaceDepth": 1
+      },
+      "vectors": {
+        "_1st_Wave_Direction": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "_2nd_Wave_Direction": [
+          -1,
+          0,
+          1,
+          0
+        ],
+        "_InterSec_Foam_Pan": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "_InterSec_Foam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SL_MaskPan": [
+          0.1,
+          0.01,
+          0,
+          0
+        ],
+        "_SL_MaskTile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfFoam_Pan": [
+          0.01,
+          0.01,
+          0,
+          0
+        ],
+        "_SurfFoam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfaceDistortion_Pan": [
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "colors": {
+        "_Color_Deep": [
+          0,
+          0.52707064,
+          0.65199995,
+          0.78039217
+        ],
+        "_Color_Shallow": [
+          0,
+          0.695,
+          0.3670224,
+          0.09803922
+        ],
+        "_InterSec_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_SL_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_ShadowColor": [
+          0,
+          0,
+          0,
+          0.23529412
+        ],
+        "_Specular_Color": [
+          23.96863,
+          23.96863,
+          23.96863,
+          1
+        ],
+        "_SurfFoam_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_Underwater_Color": [
+          0,
+          0,
+          0,
+          0.5019608
+        ],
+        "_Wave_Top_Color": [
+          0.29829118,
+          0.9207434,
+          0.9245283,
+          1
+        ]
+      },
+      "textures": {
+        "_Caustics_Distortion_Map": "Noise 1.png",
+        "_Caustics_Map": "Caustic 2.png",
+        "_InterSec_Foam_Mask": null,
+        "_Normal_Map": "Normal 3.png",
+        "_SL_Dissolve_Mask": "Noise 1.png",
+        "_SurfFoam_Map": null,
+        "_SurfaceDistortion_Map": null
+      }
+    },
+    "murky": {
+      "keywords": [
+        "_ENABLENORMAL",
+        "_ENABLEPLANERREFLECTION",
+        "_ENABLEREFRACTION",
+        "_ENABLE_UNDERWATERLAYER"
+      ],
+      "floats": {
+        "_1st_Wave_Height": 0.01,
+        "_1st_Wave_Length": 3,
+        "_1st_Wave_Sharpness": 0.3,
+        "_1st_Wave_Speed": 1,
+        "_2nd_Wave_Height": 0.015,
+        "_2nd_Wave_Length": 5,
+        "_2nd_Wave_Sharpness": 0.3,
+        "_2nd_Wave_Speed": 1.3,
+        "_Caustics_Depth": -4,
+        "_Caustics_Distortion_Scale": 2,
+        "_Caustics_Distortion_Strength": 3,
+        "_Caustics_Fade": 5,
+        "_Caustics_Pan": 0.1,
+        "_Caustics_Scale": 1,
+        "_Caustics_Start": 5,
+        "_Caustics_Strength": 1,
+        "_ConformToGeometry": 0,
+        "_DistanceMask_Fade": 10,
+        "_DistanceMask_Start": 5,
+        "_ENABLECAUSTICS": 0,
+        "_ENABLENORMAL": 1,
+        "_ENABLEPLANERREFLECTION": 1,
+        "_ENABLEREFRACTION": 1,
+        "_ENABLESHORELINE": 0,
+        "_ENABLEWAVE": 0,
+        "_ENABLE_UNDERWATERLAYER": 1,
+        "_Enable_Intersection": 0,
+        "_Enable_SurfaceFoam": 1,
+        "_InterSec_Dissolve": 1.6,
+        "_InterSec_Edge_Fade": 0,
+        "_InterSec_Foam_Distortion": 3,
+        "_InterSec_Foam_Invert": 0,
+        "_InterSec_Foam_Scale": 4,
+        "_InterSec_Foam_Smooth": 0.01,
+        "_InterSec_GradientDissolve": 0,
+        "_InterSec_Width": 0.5,
+        "_Invert_SurfFoam": 1,
+        "_Normal_DistanceStrength": 0.15,
+        "_Normal_Pan": 1.5,
+        "_Normal_Scale": 5,
+        "_Normal_Strength": 0.32,
+        "_Reflection_Distortion": 3.5,
+        "_Reflection_Fresnel": 8,
+        "_Reflection_Strength": 1,
+        "_Refraction_Distance_Fade": 0.5,
+        "_Refraction_Distance_Strength": 0.1,
+        "_Refraction_Strength": 0.5,
+        "_SL_Ammount": 5,
+        "_SL_CenterMask": 0.5,
+        "_SL_CenterMaskFade": 0,
+        "_SL_Dissolve": 0.7,
+        "_SL_EnableTrail": 0,
+        "_SL_GradientDissolve": 0,
+        "_SL_MaskScale": 4,
+        "_SL_Speed": 0.05,
+        "_SL_Thickness": 0.3,
+        "_SL_Trail_Fade": 1,
+        "_SL_WaterDepth": 0.3,
+        "_ShoreFade": 1,
+        "_ShoreFade_Smoothness": 0.442,
+        "_Specular_Hardness": 0.481,
+        "_Specular_Size": 0.269,
+        "_Specular_Spread": 0.144,
+        "_SurfFoam_AlphaBlend": 1,
+        "_SurfFoam_Edge": 0.354,
+        "_SurfFoam_EdgeSmooth": 0.236,
+        "_SurfFoam_Scale": 2.2,
+        "_SurfaceDistortion_Scale": 13.46,
+        "_SurfaceDistortion_Strength": 0.24,
+        "_UnderWater_Depth": -2,
+        "_UnderWater_ScaleModifier": 0,
+        "_UnderWater_Start": 5,
+        "_Underwater_Fade": 15,
+        "_Water_Depth": 0.3,
+        "_WorldSpaceDepth": 1
+      },
+      "vectors": {
+        "_1st_Wave_Direction": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "_2nd_Wave_Direction": [
+          -1,
+          0,
+          1,
+          0
+        ],
+        "_InterSec_Foam_Pan": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "_InterSec_Foam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SL_MaskPan": [
+          0.01,
+          0,
+          0,
+          0
+        ],
+        "_SL_MaskTile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfFoam_Pan": [
+          -0.2,
+          0,
+          0,
+          0
+        ],
+        "_SurfFoam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfaceDistortion_Pan": [
+          0.5,
+          0.3,
+          0,
+          0
+        ]
+      },
+      "colors": {
+        "_Color_Deep": [
+          0.341,
+          0.13326436,
+          0.109747104,
+          1
+        ],
+        "_Color_Shallow": [
+          0.6132076,
+          0.4806971,
+          0.21693665,
+          1
+        ],
+        "_InterSec_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_SL_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_ShadowColor": [
+          0,
+          0,
+          0,
+          0.5803922
+        ],
+        "_Specular_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_SurfFoam_Color": [
+          0.745283,
+          0.6149609,
+          0.36912602,
+          1
+        ],
+        "_Underwater_Color": [
+          0.4245283,
+          0.1297809,
+          0.038047336,
+          0.5019608
+        ],
+        "_Wave_Top_Color": [
+          0.29829118,
+          0.9207434,
+          0.9245283,
+          1
+        ]
+      },
+      "textures": {
+        "_Caustics_Distortion_Map": null,
+        "_Caustics_Map": null,
+        "_InterSec_Foam_Mask": null,
+        "_Normal_Map": "Normal 2.png",
+        "_SL_Dissolve_Mask": null,
+        "_SurfFoam_Map": "Noise 7.png",
+        "_SurfaceDistortion_Map": "Noise 7.png"
+      }
+    },
+    "oldschool": {
+      "keywords": [
+        "_ENABLEPLANERREFLECTION",
+        "_ENABLE_UNDERWATERLAYER"
+      ],
+      "floats": {
+        "_1st_Wave_Height": 0.01,
+        "_1st_Wave_Length": 3,
+        "_1st_Wave_Sharpness": 0.3,
+        "_1st_Wave_Speed": 1,
+        "_2nd_Wave_Height": 0.015,
+        "_2nd_Wave_Length": 5,
+        "_2nd_Wave_Sharpness": 0.3,
+        "_2nd_Wave_Speed": 1.3,
+        "_Caustics_Depth": -4,
+        "_Caustics_Distortion_Scale": 2,
+        "_Caustics_Distortion_Strength": 3,
+        "_Caustics_Fade": 5,
+        "_Caustics_Pan": 0.1,
+        "_Caustics_Scale": 1,
+        "_Caustics_Start": 5,
+        "_Caustics_Strength": 1,
+        "_ConformToGeometry": 0,
+        "_DistanceMask_Fade": 10,
+        "_DistanceMask_Start": 5,
+        "_ENABLECAUSTICS": 0,
+        "_ENABLENORMAL": 0,
+        "_ENABLEPLANERREFLECTION": 1,
+        "_ENABLEREFRACTION": 0,
+        "_ENABLESHORELINE": 0,
+        "_ENABLEWAVE": 0,
+        "_ENABLE_UNDERWATERLAYER": 1,
+        "_Enable_Intersection": 1,
+        "_Enable_SurfaceFoam": 1,
+        "_InterSec_Dissolve": 2,
+        "_InterSec_Edge_Fade": 0,
+        "_InterSec_Foam_Distortion": 0.5,
+        "_InterSec_Foam_Invert": 0,
+        "_InterSec_Foam_Scale": 4,
+        "_InterSec_Foam_Smooth": 0.02,
+        "_InterSec_GradientDissolve": 1,
+        "_InterSec_Width": 1.06,
+        "_Invert_SurfFoam": 0,
+        "_Normal_DistanceStrength": 0.01,
+        "_Normal_Pan": 0.1,
+        "_Normal_Scale": 5,
+        "_Normal_Strength": 0.1,
+        "_Reflection_Distortion": 0,
+        "_Reflection_Fresnel": 4,
+        "_Reflection_Strength": 1,
+        "_Refraction_Distance_Fade": 0.5,
+        "_Refraction_Distance_Strength": 0.1,
+        "_Refraction_Strength": 0.5,
+        "_SL_Ammount": 5,
+        "_SL_CenterMask": 0.5,
+        "_SL_CenterMaskFade": 0,
+        "_SL_Dissolve": 0.7,
+        "_SL_EnableTrail": 0,
+        "_SL_GradientDissolve": 0,
+        "_SL_MaskScale": 4,
+        "_SL_Speed": 0.05,
+        "_SL_Thickness": 0.3,
+        "_SL_Trail_Fade": 1,
+        "_SL_WaterDepth": 0.3,
+        "_ShoreFade": 0,
+        "_ShoreFade_Smoothness": 0.2,
+        "_Specular_Hardness": 0,
+        "_Specular_Size": 1,
+        "_Specular_Spread": 0,
+        "_SurfFoam_AlphaBlend": 0,
+        "_SurfFoam_Edge": 0.063,
+        "_SurfFoam_EdgeSmooth": 0.03,
+        "_SurfFoam_Scale": 3,
+        "_SurfaceDistortion_Scale": 1,
+        "_SurfaceDistortion_Strength": 0.1,
+        "_UnderWater_Depth": 0,
+        "_UnderWater_ScaleModifier": -1,
+        "_UnderWater_Start": 5,
+        "_Underwater_Fade": 15,
+        "_Water_Depth": 0.3,
+        "_WorldSpaceDepth": 1
+      },
+      "vectors": {
+        "_1st_Wave_Direction": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "_2nd_Wave_Direction": [
+          -1,
+          0,
+          1,
+          0
+        ],
+        "_InterSec_Foam_Pan": [
+          -0.2,
+          0,
+          0,
+          0
+        ],
+        "_InterSec_Foam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SL_MaskPan": [
+          0.01,
+          0,
+          0,
+          0
+        ],
+        "_SL_MaskTile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfFoam_Pan": [
+          0.01,
+          0.01,
+          0,
+          0
+        ],
+        "_SurfFoam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfaceDistortion_Pan": [
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "colors": {
+        "_Color_Deep": [
+          0,
+          0.18836021,
+          1,
+          1
+        ],
+        "_Color_Shallow": [
+          0,
+          0.33355188,
+          1,
+          1
+        ],
+        "_InterSec_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_SL_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_ShadowColor": [
+          0,
+          0,
+          0,
+          0.6
+        ],
+        "_Specular_Color": [
+          0.0009765625,
+          0.0009765625,
+          0.0009765625,
+          1
+        ],
+        "_SurfFoam_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_Underwater_Color": [
+          0,
+          0.38775,
+          0.752,
+          0.5019608
+        ],
+        "_Wave_Top_Color": [
+          0.29829118,
+          0.9207434,
+          0.9245283,
+          1
+        ]
+      },
+      "textures": {
+        "_Caustics_Distortion_Map": null,
+        "_Caustics_Map": null,
+        "_InterSec_Foam_Mask": "Noise 4.png",
+        "_Normal_Map": null,
+        "_SL_Dissolve_Mask": null,
+        "_SurfFoam_Map": "Foam 1.png",
+        "_SurfaceDistortion_Map": "Noise 1.png"
+      }
+    },
+    "tropical": {
+      "keywords": [
+        "_ENABLECAUSTICS",
+        "_ENABLENORMAL",
+        "_ENABLEPLANERREFLECTION",
+        "_ENABLEREFRACTION",
+        "_ENABLESHORELINE"
+      ],
+      "floats": {
+        "_1st_Wave_Height": 0.01,
+        "_1st_Wave_Length": 3,
+        "_1st_Wave_Sharpness": 0.3,
+        "_1st_Wave_Speed": 1,
+        "_2nd_Wave_Height": 0.015,
+        "_2nd_Wave_Length": 5,
+        "_2nd_Wave_Sharpness": 0.3,
+        "_2nd_Wave_Speed": 1.3,
+        "_Caustics_Depth": -4,
+        "_Caustics_Distortion_Scale": 3,
+        "_Caustics_Distortion_Strength": 1,
+        "_Caustics_Fade": 5,
+        "_Caustics_Pan": 1.5,
+        "_Caustics_Scale": 2,
+        "_Caustics_Start": 5,
+        "_Caustics_Strength": 1.33,
+        "_ConformToGeometry": 1,
+        "_DistanceMask_Fade": 10,
+        "_DistanceMask_Start": 5,
+        "_ENABLECAUSTICS": 1,
+        "_ENABLENORMAL": 1,
+        "_ENABLEPLANERREFLECTION": 1,
+        "_ENABLEREFRACTION": 1,
+        "_ENABLESHORELINE": 1,
+        "_ENABLEWAVE": 0,
+        "_ENABLE_UNDERWATERLAYER": 0,
+        "_Enable_Intersection": 1,
+        "_Enable_SurfaceFoam": 0,
+        "_InterSec_Dissolve": 1.6,
+        "_InterSec_Edge_Fade": 1,
+        "_InterSec_Foam_Distortion": 3,
+        "_InterSec_Foam_Invert": 0,
+        "_InterSec_Foam_Scale": 4.41,
+        "_InterSec_Foam_Smooth": 0,
+        "_InterSec_GradientDissolve": 0,
+        "_InterSec_Width": 1.17,
+        "_Invert_SurfFoam": 0,
+        "_Normal_DistanceStrength": 0.3,
+        "_Normal_Pan": 1.5,
+        "_Normal_Scale": 15,
+        "_Normal_Strength": 1.4,
+        "_Reflection_Distortion": 1.25,
+        "_Reflection_Fresnel": 6,
+        "_Reflection_Strength": 0.875,
+        "_Refraction_Distance_Fade": 3,
+        "_Refraction_Distance_Strength": 0.3,
+        "_Refraction_Strength": 0.5,
+        "_SL_Ammount": 4.06,
+        "_SL_CenterMask": 0.5,
+        "_SL_CenterMaskFade": 0.257,
+        "_SL_Dissolve": 2.74,
+        "_SL_EnableTrail": 1,
+        "_SL_GradientDissolve": -1,
+        "_SL_MaskScale": 1.75,
+        "_SL_Speed": 0.79,
+        "_SL_Thickness": 0.868,
+        "_SL_Trail_Fade": 1.27,
+        "_SL_WaterDepth": 0.45,
+        "_ShoreFade": 1,
+        "_ShoreFade_Smoothness": 0.488,
+        "_Specular_Hardness": 0.976,
+        "_Specular_Size": 0.496,
+        "_Specular_Spread": 0,
+        "_SurfFoam_AlphaBlend": 0,
+        "_SurfFoam_Edge": 0.1,
+        "_SurfFoam_EdgeSmooth": 0.2,
+        "_SurfFoam_Scale": 3,
+        "_SurfaceDistortion_Scale": 1,
+        "_SurfaceDistortion_Strength": 0.03,
+        "_UnderWater_Depth": -4,
+        "_UnderWater_ScaleModifier": 0,
+        "_UnderWater_Start": 5,
+        "_Underwater_Fade": 15,
+        "_Water_Depth": 0.3,
+        "_WorldSpaceDepth": 1
+      },
+      "vectors": {
+        "_1st_Wave_Direction": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "_2nd_Wave_Direction": [
+          -1,
+          0,
+          1,
+          0
+        ],
+        "_InterSec_Foam_Pan": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "_InterSec_Foam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SL_MaskPan": [
+          0.2,
+          0.3,
+          0,
+          0
+        ],
+        "_SL_MaskTile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfFoam_Pan": [
+          0.01,
+          0.01,
+          0,
+          0
+        ],
+        "_SurfFoam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfaceDistortion_Pan": [
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "colors": {
+        "_Color_Deep": [
+          0,
+          0.2462014,
+          0.5394797,
+          1
+        ],
+        "_Color_Shallow": [
+          0.02352938,
+          0.82328343,
+          0.9882353,
+          0.4117647
+        ],
+        "_InterSec_Color": [
+          0.9647059,
+          0.9125287,
+          0.46274513,
+          0.68235296
+        ],
+        "_SL_Color": [
+          1,
+          1,
+          1,
+          0.68235296
+        ],
+        "_ShadowColor": [
+          0,
+          0,
+          0,
+          0.6
+        ],
+        "_Specular_Color": [
+          22.627417,
+          22.627417,
+          22.627417,
+          1
+        ],
+        "_SurfFoam_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_Underwater_Color": [
+          0,
+          0,
+          0,
+          0.5019608
+        ],
+        "_Wave_Top_Color": [
+          0.29829118,
+          0.9207434,
+          0.9245283,
+          1
+        ]
+      },
+      "textures": {
+        "_Caustics_Distortion_Map": "Noise 4.png",
+        "_Caustics_Map": "Caustic 1.png",
+        "_InterSec_Foam_Mask": null,
+        "_Normal_Map": "Normal 2.png",
+        "_SL_Dissolve_Mask": "Noise 5.png",
+        "_SurfFoam_Map": null,
+        "_SurfaceDistortion_Map": null
+      }
+    },
+    "wavy": {
+      "keywords": [
+        "_ENABLECAUSTICS",
+        "_ENABLENORMAL",
+        "_ENABLEWAVE"
+      ],
+      "floats": {
+        "_1st_Wave_Height": 0.01,
+        "_1st_Wave_Length": 3,
+        "_1st_Wave_Sharpness": 0,
+        "_1st_Wave_Speed": 0.3,
+        "_2nd_Wave_Height": 0.01,
+        "_2nd_Wave_Length": 5,
+        "_2nd_Wave_Sharpness": 0,
+        "_2nd_Wave_Speed": 0.5,
+        "_Caustics_Depth": -4,
+        "_Caustics_Distortion_Scale": 3.6,
+        "_Caustics_Distortion_Strength": 5.28,
+        "_Caustics_Fade": 7.8,
+        "_Caustics_Pan": 1.45,
+        "_Caustics_Scale": 2.6,
+        "_Caustics_Start": 12.28,
+        "_Caustics_Strength": 1.86,
+        "_ConformToGeometry": 0,
+        "_DistanceMask_Fade": 10,
+        "_DistanceMask_Start": 5,
+        "_ENABLECAUSTICS": 1,
+        "_ENABLENORMAL": 1,
+        "_ENABLEPLANERREFLECTION": 0,
+        "_ENABLEREFRACTION": 0,
+        "_ENABLESHORELINE": 0,
+        "_ENABLEWAVE": 1,
+        "_ENABLE_UNDERWATERLAYER": 0,
+        "_Enable_Intersection": 0,
+        "_Enable_SurfaceFoam": 1,
+        "_InterSec_Dissolve": 1.6,
+        "_InterSec_Edge_Fade": 1,
+        "_InterSec_Foam_Distortion": 3,
+        "_InterSec_Foam_Invert": 0,
+        "_InterSec_Foam_Scale": 4,
+        "_InterSec_Foam_Smooth": 0.01,
+        "_InterSec_GradientDissolve": 0,
+        "_InterSec_Width": 0.77,
+        "_Invert_SurfFoam": 0,
+        "_Normal_DistanceStrength": 0.1,
+        "_Normal_Pan": 3,
+        "_Normal_Scale": 6,
+        "_Normal_Strength": 0.31,
+        "_Reflection_Distortion": 3,
+        "_Reflection_Fresnel": 6,
+        "_Reflection_Strength": 1,
+        "_Refraction_Distance_Fade": 0.5,
+        "_Refraction_Distance_Strength": 0.1,
+        "_Refraction_Strength": 0.1,
+        "_SL_Ammount": 1.15,
+        "_SL_CenterMask": 0.5,
+        "_SL_CenterMaskFade": 0,
+        "_SL_Dissolve": 0.7,
+        "_SL_EnableTrail": 0,
+        "_SL_GradientDissolve": 0,
+        "_SL_MaskScale": 4,
+        "_SL_Speed": 0.05,
+        "_SL_Thickness": 0.821,
+        "_SL_Trail_Fade": 1,
+        "_SL_WaterDepth": 0.3,
+        "_ShoreFade": 1,
+        "_ShoreFade_Smoothness": 0.206,
+        "_Specular_Hardness": 0,
+        "_Specular_Size": 1,
+        "_Specular_Spread": 0,
+        "_SurfFoam_AlphaBlend": 0,
+        "_SurfFoam_Edge": 0.053,
+        "_SurfFoam_EdgeSmooth": 0.109,
+        "_SurfFoam_Scale": 2,
+        "_SurfaceDistortion_Scale": 0.5,
+        "_SurfaceDistortion_Strength": 0.1,
+        "_UnderWater_Depth": -4,
+        "_UnderWater_ScaleModifier": 0,
+        "_UnderWater_Start": 5,
+        "_Underwater_Fade": 15,
+        "_Water_Depth": 0.3,
+        "_WorldSpaceDepth": 1
+      },
+      "vectors": {
+        "_1st_Wave_Direction": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "_2nd_Wave_Direction": [
+          -1,
+          0,
+          1,
+          0
+        ],
+        "_InterSec_Foam_Pan": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "_InterSec_Foam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SL_MaskPan": [
+          0.01,
+          0,
+          0,
+          0
+        ],
+        "_SL_MaskTile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfFoam_Pan": [
+          0.2,
+          0.1,
+          0,
+          0
+        ],
+        "_SurfFoam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfaceDistortion_Pan": [
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "colors": {
+        "_Color_Deep": [
+          0,
+          0.4509804,
+          0.3794683,
+          1
+        ],
+        "_Color_Shallow": [
+          0,
+          1,
+          0.84313726,
+          0
+        ],
+        "_InterSec_Color": [
+          1,
+          0.8512204,
+          0.089622594,
+          0.7882353
+        ],
+        "_SL_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_ShadowColor": [
+          0,
+          0,
+          0,
+          0.6
+        ],
+        "_Specular_Color": [
+          4.0000005,
+          4.0000005,
+          4.0000005,
+          1
+        ],
+        "_SurfFoam_Color": [
+          1,
+          0.844,
+          0.9524024,
+          1
+        ],
+        "_Underwater_Color": [
+          0,
+          0,
+          0,
+          0.5019608
+        ],
+        "_Wave_Top_Color": [
+          0,
+          1,
+          0.7202115,
+          1
+        ]
+      },
+      "textures": {
+        "_Caustics_Distortion_Map": "Noise 2.png",
+        "_Caustics_Map": "Caustic 1.png",
+        "_InterSec_Foam_Mask": null,
+        "_Normal_Map": "Normal 1.png",
+        "_SL_Dissolve_Mask": "Foam2.psd",
+        "_SurfFoam_Map": "Foam2.psd",
+        "_SurfaceDistortion_Map": "Noise 4.png"
+      }
+    },
+    "wavy2": {
+      "keywords": [
+        "_ENABLENORMAL",
+        "_ENABLEPLANERREFLECTION",
+        "_ENABLEREFRACTION",
+        "_ENABLEWAVE"
+      ],
+      "floats": {
+        "_1st_Wave_Height": 0.01,
+        "_1st_Wave_Length": 3,
+        "_1st_Wave_Sharpness": 0.1,
+        "_1st_Wave_Speed": 0.1,
+        "_2nd_Wave_Height": 0.015,
+        "_2nd_Wave_Length": 5,
+        "_2nd_Wave_Sharpness": 0,
+        "_2nd_Wave_Speed": 0.2,
+        "_Caustics_Depth": -4,
+        "_Caustics_Distortion_Scale": 2,
+        "_Caustics_Distortion_Strength": 3,
+        "_Caustics_Fade": 5,
+        "_Caustics_Pan": 2,
+        "_Caustics_Scale": 1.33,
+        "_Caustics_Start": 5,
+        "_Caustics_Strength": 0.55,
+        "_ConformToGeometry": 1,
+        "_DistanceMask_Fade": 10,
+        "_DistanceMask_Start": 5,
+        "_ENABLECAUSTICS": 0,
+        "_ENABLENORMAL": 1,
+        "_ENABLEPLANERREFLECTION": 1,
+        "_ENABLEREFRACTION": 1,
+        "_ENABLESHORELINE": 0,
+        "_ENABLEWAVE": 1,
+        "_ENABLE_UNDERWATERLAYER": 0,
+        "_Enable_Intersection": 1,
+        "_Enable_SurfaceFoam": 1,
+        "_InterSec_Dissolve": 2,
+        "_InterSec_Edge_Fade": 1,
+        "_InterSec_Foam_Distortion": 0,
+        "_InterSec_Foam_Invert": 0,
+        "_InterSec_Foam_Scale": 10,
+        "_InterSec_Foam_Smooth": 1,
+        "_InterSec_GradientDissolve": 1,
+        "_InterSec_Width": 0.95,
+        "_Invert_SurfFoam": 0,
+        "_Normal_DistanceStrength": 0.1,
+        "_Normal_Pan": 1.5,
+        "_Normal_Scale": 5,
+        "_Normal_Strength": 0.5,
+        "_Reflection_Distortion": 2,
+        "_Reflection_Fresnel": 5,
+        "_Reflection_Strength": 0.992,
+        "_Refraction_Distance_Fade": 1,
+        "_Refraction_Distance_Strength": 0.3,
+        "_Refraction_Strength": 0.5,
+        "_SL_Ammount": 1.91,
+        "_SL_CenterMask": 0.5,
+        "_SL_CenterMaskFade": 0,
+        "_SL_Dissolve": 0,
+        "_SL_EnableTrail": 0,
+        "_SL_GradientDissolve": 0,
+        "_SL_MaskScale": 4,
+        "_SL_Speed": 1,
+        "_SL_Thickness": 0.071,
+        "_SL_Trail_Fade": 1,
+        "_SL_WaterDepth": 0.3,
+        "_ShoreFade": 1,
+        "_ShoreFade_Smoothness": 0.2,
+        "_Specular_Hardness": 1,
+        "_Specular_Size": 0.077,
+        "_Specular_Spread": 0.412,
+        "_SurfFoam_AlphaBlend": 1,
+        "_SurfFoam_Edge": 0.1,
+        "_SurfFoam_EdgeSmooth": 0.2,
+        "_SurfFoam_Scale": 3,
+        "_SurfaceDistortion_Scale": 1,
+        "_SurfaceDistortion_Strength": 0.3,
+        "_UnderWater_Depth": -4,
+        "_UnderWater_ScaleModifier": 0,
+        "_UnderWater_Start": 5,
+        "_Underwater_Fade": 15,
+        "_Water_Depth": 0.3,
+        "_WorldSpaceDepth": 1
+      },
+      "vectors": {
+        "_1st_Wave_Direction": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "_2nd_Wave_Direction": [
+          -1,
+          0,
+          1,
+          0
+        ],
+        "_InterSec_Foam_Pan": [
+          0.4,
+          0.02,
+          0,
+          0
+        ],
+        "_InterSec_Foam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SL_MaskPan": [
+          0.01,
+          0,
+          0,
+          0
+        ],
+        "_SL_MaskTile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfFoam_Pan": [
+          0.01,
+          0.01,
+          0,
+          0
+        ],
+        "_SurfFoam_Tile": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "_SurfaceDistortion_Pan": [
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "colors": {
+        "_Color_Deep": [
+          0,
+          0.20331088,
+          0.461,
+          1
+        ],
+        "_Color_Shallow": [
+          0.080322154,
+          0.8962264,
+          0.87848926,
+          0
+        ],
+        "_InterSec_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_SL_Color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "_ShadowColor": [
+          0,
+          0,
+          0,
+          0.2901961
+        ],
+        "_Specular_Color": [
+          63.999996,
+          63.999996,
+          63.999996,
+          1
+        ],
+        "_SurfFoam_Color": [
+          1,
+          1,
+          1,
+          0.105882354
+        ],
+        "_Underwater_Color": [
+          0,
+          0,
+          0,
+          0.5019608
+        ],
+        "_Wave_Top_Color": [
+          0.5424528,
+          0.85063356,
+          1,
+          1
+        ]
+      },
+      "textures": {
+        "_Caustics_Distortion_Map": "Noise 2.png",
+        "_Caustics_Map": "Caustic 3.png",
+        "_InterSec_Foam_Mask": "Noise 3.png",
+        "_Normal_Map": "Normal 3.png",
+        "_SL_Dissolve_Mask": null,
+        "_SurfFoam_Map": "Foam 1.png",
+        "_SurfaceDistortion_Map": "Noise 1.png"
+      }
+    }
+  }
+}

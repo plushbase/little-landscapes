@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.next/
+.vinext/
+.wrangler/
+*.log
+.DS_Store
+tsconfig.tsbuildinfo
+.art-direction/
+.env
+.env.*
+!.env.example
+
+# Personal PlushBase character assets and their private playtest route are not
+# part of the open-source Little Landscapes release.
+public/assets/lucky/
+app/mobile-preview/lucky/

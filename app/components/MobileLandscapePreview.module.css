@@ -1,0 +1,718 @@
+.preview {
+  position: fixed;
+  inset: 0;
+  min-width: 280px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #173326;
+  color: #edf9f2;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  isolation: isolate;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.scene canvas {
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+.header {
+  position: absolute;
+  z-index: 3;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.backButton,
+.performance,
+.interactionTools,
+.paintTray,
+.joystick,
+.exploreCameraSwitch,
+.controls,
+.hint,
+.seed {
+  border: 1px solid rgb(206 238 220 / 18%);
+  background: rgb(8 26 21 / 78%);
+  box-shadow: 0 12px 36px rgb(3 13 10 / 22%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  backdrop-filter: blur(14px) saturate(125%);
+}
+
+.interactionTools {
+  position: absolute;
+  z-index: 4;
+  top: calc(max(12px, env(safe-area-inset-top)) + 58px);
+  right: max(12px, env(safe-area-inset-right));
+  display: grid;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 18px;
+}
+
+.interactionTools button {
+  display: grid;
+  width: 76px;
+  min-height: 46px;
+  grid-template-columns: 17px 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 13px;
+  color: #c9ded1;
+  font-size: 9px;
+  font-weight: 680;
+  line-height: 1.1;
+  text-align: left;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.interactionTools button:active {
+  transform: scale(0.97);
+}
+
+.interactionTools button:disabled {
+  cursor: not-allowed;
+  opacity: 0.68;
+}
+
+.interactionTools svg {
+  width: 17px;
+  height: 17px;
+}
+
+.interactionTools .activeTool {
+  background: #91e9b5;
+  color: #10291d;
+}
+
+.paintTray {
+  position: absolute;
+  z-index: 5;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  width: min(500px, calc(100vw - 24px));
+  max-height: min(48dvh, 390px);
+  margin-inline: auto;
+  padding: 10px;
+  overflow-y: auto;
+  border-radius: 22px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.paintTrayHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.paintTrayHeader > div {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+}
+
+.paintTrayHeader > div > svg {
+  width: 20px;
+  height: 20px;
+  color: #91e9b5;
+}
+
+.paintTrayHeader span {
+  display: grid;
+  min-width: 0;
+}
+
+.paintTrayHeader strong {
+  font-size: 13px;
+  font-weight: 760;
+  letter-spacing: -0.01em;
+}
+
+.paintTrayHeader small {
+  margin-top: 2px;
+  color: #a8c2b1;
+  font-size: 9px;
+}
+
+.paintLockStatus {
+  display: flex !important;
+  align-items: center;
+  gap: 4px;
+}
+
+.paintLockStatus svg {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  color: #91e9b5;
+}
+
+.paintTrayHeader button {
+  min-width: 66px;
+  min-height: 38px;
+  border-radius: 12px;
+  background: #91e9b5;
+  color: #10291d;
+  font-size: 11px;
+  font-weight: 750;
+  touch-action: manipulation;
+}
+
+.paintTargets,
+.paintActions,
+.paintShapes {
+  display: flex;
+  gap: 5px;
+}
+
+.paintTargets button,
+.paintActions button,
+.paintShapes button {
+  display: flex;
+  min-width: 0;
+  min-height: 38px;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 7px;
+  border: 1px solid rgb(194 231 210 / 13%);
+  border-radius: 11px;
+  background: rgb(178 220 196 / 5%);
+  color: #b8d0c0;
+  font-size: 9px;
+  font-weight: 680;
+  touch-action: manipulation;
+}
+
+.paintTargets button:active,
+.paintActions button:active,
+.paintShapes button:active,
+.paintTrayHeader button:active,
+.paintFooter button:active {
+  transform: scale(0.97);
+}
+
+.paintTargets svg {
+  width: 15px;
+  height: 15px;
+}
+
+.paintActions,
+.paintShapes {
+  margin-top: 6px;
+}
+
+.paintActions button,
+.paintShapes button {
+  min-height: 34px;
+}
+
+.paintTargets .selectedPaintControl,
+.paintActions .selectedPaintControl,
+.paintShapes .selectedPaintControl {
+  border-color: rgb(145 233 181 / 45%);
+  background: rgb(145 233 181 / 16%);
+  color: #a4f2c4;
+}
+
+.paintInstruction {
+  margin: 7px 3px;
+  color: #c1d8ca;
+  font-size: 9px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.paintSliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 9px;
+  border-radius: 13px;
+  background: rgb(1 13 9 / 28%);
+}
+
+.paintSliders label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.paintSliders label > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  color: #aec5b6;
+  font-size: 9px;
+  font-weight: 620;
+}
+
+.paintSliders output {
+  color: #8fe9b4;
+  font-variant-numeric: tabular-nums;
+}
+
+.paintSliders input {
+  width: 100%;
+  min-height: 24px;
+  accent-color: #91e9b5;
+  touch-action: pan-x;
+}
+
+.paintFooter {
+  display: grid;
+  grid-template-columns: 0.72fr 1.28fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.paintFooter button {
+  display: flex;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgb(194 231 210 / 13%);
+  border-radius: 12px;
+  background: rgb(178 220 196 / 7%);
+  color: #bed3c5;
+  font-size: 9px;
+  font-weight: 690;
+  touch-action: manipulation;
+}
+
+.paintFooter button:last-child {
+  color: #f1b5a8;
+}
+
+.paintFooter button:disabled {
+  cursor: not-allowed;
+  opacity: 0.36;
+}
+
+.paintFooter svg {
+  width: 15px;
+  height: 15px;
+}
+
+.backButton {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 15px;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.backButton svg {
+  width: 19px;
+  height: 19px;
+}
+
+.titleBlock {
+  display: grid;
+  min-width: 0;
+  line-height: 1.08;
+  text-shadow: 0 2px 10px rgb(4 18 13 / 50%);
+}
+
+.titleBlock strong {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titleBlock span {
+  margin-top: 4px;
+  color: #b6d1c0;
+  font-size: 11px;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+}
+
+.performance {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: #d9eee1;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+  pointer-events: auto;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.performance:active {
+  transform: scale(0.97);
+  background: rgb(17 43 34 / 88%);
+}
+
+.performance small {
+  padding-left: 7px;
+  border-left: 1px solid rgb(206 238 220 / 16%);
+  color: #9fc1ac;
+  font-size: 8px;
+  font-weight: 680;
+  letter-spacing: 0.02em;
+}
+
+.performance i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.good {
+  color: #8cebb5;
+  background: currentColor;
+}
+
+.fair {
+  color: #f4c978;
+  background: currentColor;
+}
+
+.slow {
+  color: #ff8c87;
+  background: currentColor;
+}
+
+.hint {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 84px);
+  max-width: calc(100vw - 40px);
+  padding: 7px 12px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  color: #c5dacd;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.exploreHint {
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 190px);
+}
+
+.joystick {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px);
+  left: max(16px, env(safe-area-inset-left));
+  width: 104px;
+  height: 104px;
+  border-radius: 999px;
+  cursor: grab;
+  overscroll-behavior: contain;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.joystick:active,
+.joystick[data-active="true"] {
+  cursor: grabbing;
+  border-color: rgb(145 233 181 / 42%);
+  background: rgb(10 39 29 / 88%);
+}
+
+.joystickRing {
+  position: absolute;
+  inset: 16px;
+  border: 1px solid rgb(145 233 181 / 22%);
+  border-radius: inherit;
+  box-shadow: inset 0 0 18px rgb(145 233 181 / 7%);
+  pointer-events: none;
+}
+
+.joystickKnob {
+  position: absolute;
+  top: calc(50% - 24px);
+  left: calc(50% - 24px);
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgb(207 255 226 / 48%);
+  border-radius: 999px;
+  background: rgb(145 233 181 / 88%);
+  box-shadow: 0 7px 18px rgb(3 13 10 / 28%), inset 0 1px 0 rgb(255 255 255 / 36%);
+  pointer-events: none;
+  will-change: transform;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.joystick[data-active="true"] .joystickKnob {
+  background: #a7f2c5;
+  box-shadow: 0 9px 24px rgb(3 13 10 / 36%), 0 0 0 7px rgb(145 233 181 / 10%);
+}
+
+.exploreCameraSwitch {
+  position: absolute;
+  z-index: 4;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 92px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+}
+
+.exploreCameraSwitch button {
+  min-width: 61px;
+  min-height: 38px;
+  padding: 0 9px;
+  border-radius: 12px;
+  color: #b9d0c1;
+  font-size: 9px;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.exploreCameraSwitch button:active {
+  transform: scale(0.97);
+}
+
+.exploreCameraSwitch .activeExploreMode {
+  background: #91e9b5;
+  color: #10291d;
+}
+
+.controls {
+  position: absolute;
+  z-index: 4;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: minmax(58px, 0.72fr) minmax(66px, 0.86fr) minmax(58px, 0.72fr) minmax(104px, 1.28fr);
+  gap: 6px;
+  padding: 6px;
+  border-radius: 20px;
+}
+
+.controls button {
+  display: flex;
+  min-width: 0;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 10px;
+  border-radius: 15px;
+  color: #c9ded1;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 680;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.controls button:active {
+  transform: scale(0.97);
+  background: rgb(199 240 218 / 12%);
+}
+
+.controls button:focus-visible,
+.interactionTools button:focus-visible,
+.performance:focus-visible,
+.backButton:focus-visible {
+  outline: 2px solid #9af0be;
+  outline-offset: 2px;
+}
+
+.controls svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.primaryAction {
+  background: #91e9b5 !important;
+  color: #10291d !important;
+}
+
+.activeView {
+  background: rgb(145 233 181 / 16%);
+  color: #a4f2c4 !important;
+}
+
+.seed {
+  position: absolute;
+  z-index: 3;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px);
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #b7d0c0;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+@media (max-width: 370px) {
+  .controls {
+    grid-template-columns: 50px 58px 50px minmax(86px, 1fr);
+  }
+
+  .controls button {
+    flex-direction: column;
+    gap: 2px;
+    padding-inline: 4px;
+    font-size: 9px;
+  }
+
+  .titleBlock strong {
+    font-size: 14px;
+  }
+
+  .performance {
+    padding-inline: 9px;
+  }
+
+  .performance small {
+    display: none;
+  }
+
+  .paintTray {
+    padding: 8px;
+  }
+
+  .paintTargets button,
+  .paintActions button,
+  .paintShapes button {
+    padding-inline: 4px;
+    font-size: 8px;
+  }
+
+  .joystick {
+    width: 92px;
+    height: 92px;
+  }
+
+  .exploreCameraSwitch button {
+    min-width: 54px;
+    padding-inline: 6px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .header {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+
+  .backButton {
+    width: 40px;
+    height: 40px;
+  }
+
+  .controls {
+    right: max(12px, env(safe-area-inset-right));
+    left: auto;
+    width: min(448px, calc(100vw - 24px));
+  }
+
+  .controls button {
+    min-height: 48px;
+  }
+
+  .interactionTools {
+    top: calc(max(12px, env(safe-area-inset-top)) + 48px);
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .paintTray {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: auto;
+    width: min(510px, calc(100vw - 116px));
+    max-height: calc(100dvh - 24px);
+  }
+
+  .hint {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px);
+    left: auto;
+    transform: none;
+  }
+
+  .seed {
+    right: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+  }
+
+  .joystick {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(18px, env(safe-area-inset-left));
+  }
+
+  .exploreCameraSwitch {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px);
+  }
+
+  .exploreHint {
+    right: auto;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 116px);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls button,
+  .interactionTools button,
+  .paintTargets button,
+  .paintActions button,
+  .paintShapes button,
+  .paintTrayHeader button,
+  .paintFooter button {
+    transition: none;
+  }
+
+  .performance {
+    transition: none;
+  }
+
+  .exploreCameraSwitch button {
+    transition: none;
+  }
+}
