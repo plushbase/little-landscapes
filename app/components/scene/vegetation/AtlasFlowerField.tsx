@@ -12,6 +12,7 @@ import {
   paintedEcologyCandidates,
 } from "../ecologyPaint";
 import { groundDirtAt, seededRandom, terrainHeightAt, valueNoise } from "../noise";
+import { structureClearanceAt } from "../structureGrammar";
 import type { SceneFlags, StudioSettings } from "../types";
 
 const FLOWER_ATLAS = "/assets/procedural-vegetation/gpu-flower-field/flower-petal-variants.png";
@@ -72,6 +73,7 @@ function buildFlowerPlacements(settings: StudioSettings): FlowerPlacement[] {
   for (const candidate of painted) {
     const masks = compositionMasksAt(candidate.x, candidate.z, settings);
     if (masks.water > 0.025 || masks.path > 0.72) continue;
+    if (structureClearanceAt(candidate.x, candidate.z, settings) > 0.08) continue;
     const y = terrainHeightAt(candidate.x, candidate.z, settings);
     if (y < settings.waterLevel + 0.1) continue;
     placements.push({
@@ -95,6 +97,7 @@ function buildFlowerPlacements(settings: StudioSettings): FlowerPlacement[] {
     const z = (random() * 2 - 1) * extent;
     const masks = compositionMasksAt(x, z, settings);
     if (masks.water > 0.025 || masks.path > 0.3 || masks.meadow < 0.14) continue;
+    if (structureClearanceAt(x, z, settings) > 0.08) continue;
     if (ecologyEraseInfluenceAt(x, z, settings, "Flowers") > 0.28) continue;
     if (groundDirtAt(x, z, settings) > settings.flowerDirtMax) continue;
     const patch = ecologyPatch(x, z, settings.seed);
@@ -396,6 +399,11 @@ export function AtlasFlowerField({
     settings.flowerMix,
     settings.flowerSize,
     settings.flowerDirtMax,
+    settings.structureStyle,
+    settings.structureSeedOffset,
+    settings.structureDensity,
+    settings.structureScale,
+    settings.structureVariation,
     ecologyPaintSignature(settings, "Flowers"),
   ].join("|");
   const placements = useMemo(() => buildFlowerPlacements(settings), [layoutKey]);

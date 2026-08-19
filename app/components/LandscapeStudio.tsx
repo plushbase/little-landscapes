@@ -25,6 +25,7 @@ import {
   Flower2,
   GripHorizontal,
   Github,
+  House,
   Leaf,
   Maximize2,
   Minimize2,
@@ -78,16 +79,27 @@ import {
   type SceneFlags,
   type SceneHandle,
   type StudioSettings,
+  type StructureDebugView,
+  type StructurePalette,
+  type StructureStyle,
+  type TerrainDebugView,
+  type TerrainPaintMode,
+  type TerrainPaintStroke,
+  type TerrainRecipe,
+  type TerrainSmoothing,
   type TerrainStyle,
   type TerrainFinish,
   type TreeStyle,
   type WaterPattern,
+  type WaterPaintMode,
   type WaterPaintStroke,
 } from "./scene/types";
+import { terrainDiagnosticsAt } from "./scene/noise";
+import { createSettlementPlan } from "./scene/structureGrammar";
 
 const UberWaterInspector = lazy(() => import("./scene/water/UberWaterInspector"));
 
-type InspectorTab = "World" | "Lab" | "Ecology" | "Water" | "Atmosphere" | "Diagnostics";
+type InspectorTab = "World" | "Structures" | "Lab" | "Ecology" | "Water" | "Atmosphere" | "Diagnostics";
 type GenerationSpeed = "Slow" | "Fast" | "Instant";
 type PaintWorkspaceMode = "Paint" | "Move View";
 
@@ -105,11 +117,29 @@ interface PaintPanelPosition {
 
 const TABS: Array<{ name: InspectorTab; icon: typeof Mountain }> = [
   { name: "World", icon: Mountain },
+  { name: "Structures", icon: House },
   { name: "Lab", icon: Sparkles },
   { name: "Ecology", icon: Leaf },
   { name: "Water", icon: Waves },
   { name: "Atmosphere", icon: SunMedium },
   { name: "Diagnostics", icon: Bug },
+];
+
+const STRUCTURE_STYLES: StructureStyle[] = [
+  "Off",
+  "Cottage Hamlet",
+  "Lakeside Villas",
+  "Woodland Chapel",
+  "Watchtower Outpost",
+  "Mixed Village",
+];
+
+const STRUCTURE_PALETTES: StructurePalette[] = [
+  "Landscape Match",
+  "Warm Plaster",
+  "Forest Timber",
+  "Sakura Clay",
+  "Alpine Stone",
 ];
 
 function distinctSeed(current: number) {
@@ -126,8 +156,39 @@ function seededSequence(seed: number) {
   };
 }
 
+function compatiblePaintMode(
+  target: LandscapePaintTarget,
+  current: LandscapePaintMode,
+): LandscapePaintMode {
+  if (target === "Terrain") {
+    return (["Raise", "Lower", "Flatten", "Smooth"] as LandscapePaintMode[]).includes(current)
+      ? current
+      : "Raise";
+  }
+  if (target === "Water") {
+    return (["Add", "Deepen", "Erase"] as LandscapePaintMode[]).includes(current)
+      ? current
+      : "Add";
+  }
+  return current === "Add" || current === "Erase" ? current : "Add";
+}
+
 const BIOMES: BiomeName[] = ["Meadow", "Sakura", "Alpine", "Twilight"];
 const TERRAIN_STYLES: TerrainStyle[] = ["Little Landscapes", "Infinite Terrain"];
+const TERRAIN_RECIPES: TerrainRecipe[] = [
+  "Original",
+  "Rolling Hills",
+  "Archipelago",
+  "River Valley",
+  "Canyon",
+  "Plateau",
+];
+const TERRAIN_SMOOTHING: TerrainSmoothing[] = [
+  "Natural",
+  "Soft",
+  "Preserve Ridges",
+  "Cleanup Spikes",
+];
 const TREE_STYLES: TreeStyle[] = [
   "Branching Grove",
   "Dryad Broadleaf",
@@ -599,7 +660,7 @@ export function LandscapeStudio() {
     {
       id: 9,
       time: "startup",
-      message: "Landscape Paint online · water, flowers, and trees share one touch-ready manual editing tool",
+      message: "Landscape Paint online · terrain, water, flowers, and trees share one touch-ready manual editing tool",
       category: "scene",
     },
     {
@@ -668,11 +729,29 @@ export function LandscapeStudio() {
       message: "Open-source release ready · MIT project license, preserved third-party notices, public CI, and GitHub source link",
       category: "system",
     },
+    {
+      id: 21,
+      time: "startup",
+      message: "Terrain Lab online · shared heightfield cache, curated landforms, source-derived smoothing, sculpt brushes, diagnostics, and heightmap export",
+      category: "scene",
+    },
+    {
+      id: 22,
+      time: "startup",
+      message: "Markov settlement grammar online · ordered plot rules compile terrain-aware cottages, villas, chapels, pavilions, and watchtowers",
+      category: "scene",
+    },
+    {
+      id: 23,
+      time: "startup",
+      message: "Storybook structure kit online · layered roofs, stone skirts, porches, framed windows, foliage grounding, and biome-matched materials",
+      category: "scene",
+    },
   ]);
   const sceneRef = useRef<SceneHandle>(null);
   const importRef = useRef<HTMLInputElement>(null);
   const gestureStartRef = useRef<StudioSettings | null>(null);
-  const logIdRef = useRef(21);
+  const logIdRef = useRef(24);
   const generationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timeAnimationRef = useRef<number | null>(null);
   const paintPanelRef = useRef<HTMLElement>(null);
@@ -681,6 +760,7 @@ export function LandscapeStudio() {
     offsetX: number;
     offsetY: number;
   } | null>(null);
+  const structurePlan = useMemo(() => createSettlementPlan(settings), [settings]);
 
   const addLog = useCallback(
     (message: string, category: LogEntry["category"] = "edit") => {
@@ -939,6 +1019,8 @@ export function LandscapeStudio() {
       waterPaintMode: "Off",
       waterPaintStrokes: [],
       ecologyPaintStrokes: [],
+      terrainPaintStrokes: [],
+      terrainDebugView: "Final",
       uberWaterOverrides: {},
       paused: false,
     };
@@ -949,6 +1031,18 @@ export function LandscapeStudio() {
       ...foundation,
       cameraMode: "Scenic",
       terrainStyle: "Little Landscapes",
+      structureStyle: recipe.biome === "Alpine"
+        ? "Watchtower Outpost"
+        : recipe.biome === "Sakura"
+          ? "Woodland Chapel"
+          : random() > 0.52
+            ? "Lakeside Villas"
+            : "Cottage Hamlet",
+      structurePalette: "Landscape Match",
+      structureDensity: clamp(0.42 + random() * 0.32, 0.35, 0.78),
+      structureVariation: clamp(0.42 + random() * 0.28, 0.3, 0.76),
+      structureSeedOffset: 0,
+      structureDebugView: "Final",
       terrainHeight: clamp(vary(foundation.terrainHeight, 0.09), 1.8, 3.6),
       terrainRoughness: clamp(vary(foundation.terrainRoughness, 0.08), 0.3, 0.68),
       islandSize: clamp(vary(foundation.islandSize, 0.05), 7.6, 9.2),
@@ -1213,19 +1307,21 @@ export function LandscapeStudio() {
   };
 
   const activatePaintTarget = (target: LandscapePaintTarget) => {
-    const nextMode: LandscapePaintMode = target !== "Water" && paintMode === "Deepen"
-      ? "Add"
-      : paintMode;
+    const nextMode = compatiblePaintMode(target, paintMode);
     setPaintTarget(target);
     setPaintMode(nextMode);
     setPaintWorkspaceMode("Paint");
     setPaintPanelOpen(true);
     setNewWorldMenuOpen(false);
-    setSettings((current) => ({ ...current, waterPaintMode: nextMode }));
+    setSettings((current) => ({
+      ...current,
+      waterPaintMode: target === "Water" ? nextMode as WaterPaintMode : "Off",
+    }));
     setSaved(false);
     setFlags((current) => ({
       ...current,
       ...(target === "Water" ? { showWater: true } : {}),
+      ...(target === "Terrain" ? { wireframe: false } : {}),
       ...(target === "Flowers" ? { showGrass: true, grassFlowers: true } : {}),
       ...(target === "Trees" ? { showModels: true } : {}),
     }));
@@ -1320,9 +1416,12 @@ export function LandscapeStudio() {
   };
 
   const selectLandscapePaintMode = (mode: LandscapePaintMode) => {
-    if (paintTarget !== "Water" && mode === "Deepen") return;
+    if (compatiblePaintMode(paintTarget, mode) !== mode) return;
     setPaintMode(mode);
-    setSettings((current) => ({ ...current, waterPaintMode: mode }));
+    setSettings((current) => ({
+      ...current,
+      waterPaintMode: paintTarget === "Water" ? mode as WaterPaintMode : "Off",
+    }));
     addLog(`${mode} ${paintTarget.toLowerCase()} brush selected`, "scene");
   };
 
@@ -1330,7 +1429,10 @@ export function LandscapeStudio() {
     setPaintWorkspaceMode(mode);
     // Keep scene touch/ripple layers quiet in Move View while the camera owns
     // the pointer. The actual paint surface is controlled separately.
-    setSettings((current) => ({ ...current, waterPaintMode: paintMode }));
+    setSettings((current) => ({
+      ...current,
+      waterPaintMode: paintTarget === "Water" ? paintMode as WaterPaintMode : "Off",
+    }));
     addLog(
       mode === "Paint"
         ? `${paintTarget} brush resumed`
@@ -1342,6 +1444,16 @@ export function LandscapeStudio() {
   const commitLandscapePaint = useCallback(
     (points: LandscapePaintPoint[]) => {
       if (!points.length) return;
+      if (paintTarget === "Terrain") {
+        const mode = paintMode as TerrainPaintMode;
+        const strokes: TerrainPaintStroke[] = points.map((point) => ({ ...point, mode }));
+        const combined = [...(settings.terrainPaintStrokes ?? []), ...strokes].slice(-96);
+        patchSettings(
+          { terrainPaintStrokes: combined },
+          `${mode} terrain stroke committed · ${strokes.length} shared heightfield points`,
+        );
+        return;
+      }
       if (paintTarget === "Water") {
         const mode = paintMode as WaterPaintStroke["mode"];
         const strokes: WaterPaintStroke[] = points.map((point, index) => ({
@@ -1368,10 +1480,21 @@ export function LandscapeStudio() {
         `${mode} ${paintTarget.toLowerCase()} stroke committed · ${strokes.length} brush points`,
       );
     },
-    [paintMode, paintTarget, patchSettings, settings.ecologyPaintStrokes, settings.waterPaintStrokes],
+    [
+      paintMode,
+      paintTarget,
+      patchSettings,
+      settings.ecologyPaintStrokes,
+      settings.terrainPaintStrokes,
+      settings.waterPaintStrokes,
+    ],
   );
 
   const clearPaintedTarget = () => {
+    if (paintTarget === "Terrain") {
+      patchSettings({ terrainPaintStrokes: [] }, "All terrain sculpting cleared");
+      return;
+    }
     if (paintTarget === "Water") {
       patchSettings({ waterPaintStrokes: [] }, "All painted water cleared");
       return;
@@ -1503,6 +1626,35 @@ export function LandscapeStudio() {
     addLog("High-resolution PNG captured", "export");
   };
 
+  const exportHeightmap = () => {
+    const resolution = 512;
+    const canvas = document.createElement("canvas");
+    canvas.width = resolution;
+    canvas.height = resolution;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    const image = context.createImageData(resolution, resolution);
+    for (let pixelZ = 0; pixelZ < resolution; pixelZ += 1) {
+      const z = -9 + (pixelZ / (resolution - 1)) * 18;
+      for (let pixelX = 0; pixelX < resolution; pixelX += 1) {
+        const x = -9 + (pixelX / (resolution - 1)) * 18;
+        const elevation = terrainDiagnosticsAt(x, z, settings).elevation;
+        const value = Math.round(Math.max(0, Math.min(1, elevation)) * 255);
+        const offset = (pixelZ * resolution + pixelX) * 4;
+        image.data[offset] = value;
+        image.data[offset + 1] = value;
+        image.data[offset + 2] = value;
+        image.data[offset + 3] = 255;
+      }
+    }
+    context.putImageData(image, 0, 0);
+    const anchor = document.createElement("a");
+    anchor.href = canvas.toDataURL("image/png");
+    anchor.download = `little-landscape-${settings.seed}-heightmap.png`;
+    anchor.click();
+    addLog("512px terrain heightmap exported", "export");
+  };
+
   const exportLogs = () => {
     const body = logs.map((entry) => `[${entry.time}] ${entry.message}`).join("\n");
     downloadText(body, `little-landscape-${settings.seed}-devlog.txt`, "text/plain");
@@ -1598,9 +1750,11 @@ export function LandscapeStudio() {
   const solarHeight = Math.sin(((settings.timeOfDay - 6) / 24) * Math.PI * 2);
   const daylightVeil = Math.min(1, Math.max(0, (solarHeight + 0.08) / 0.35));
   const activeSkyVisual = CORTIZ_SKY_PRESETS[settings.grassSkyPreset].visual;
-  const paintedPointCount = paintTarget === "Water"
-    ? settings.waterPaintStrokes.length
-    : (settings.ecologyPaintStrokes ?? []).filter((stroke) => stroke.target === paintTarget).length;
+  const paintedPointCount = paintTarget === "Terrain"
+    ? (settings.terrainPaintStrokes ?? []).length
+    : paintTarget === "Water"
+      ? settings.waterPaintStrokes.length
+      : (settings.ecologyPaintStrokes ?? []).filter((stroke) => stroke.target === paintTarget).length;
 
   return (
     <main className={`studio-shell ${flags.godRays ? "has-rays" : ""} ${presentationMode ? "is-presentation" : ""}`}>
@@ -1899,6 +2053,74 @@ export function LandscapeStudio() {
 
                   <section className="control-section">
                     <div className="section-title">
+                      <span>Terrain Lab</span>
+                      <span className="source-badge">THREE.Terrain</span>
+                    </div>
+                    <p className="section-copy">
+                      One cached terrain field now drives the land, ecology, water carving, camera, and collision.
+                    </p>
+                    <span className="mini-label">Landform recipe</span>
+                    <div className="preset-grid terrain-recipe-grid">
+                      {TERRAIN_RECIPES.map((recipe) => (
+                        <button
+                          type="button"
+                          key={recipe}
+                          className={settings.terrainRecipe === recipe ? "is-active" : ""}
+                          onClick={() => patchSettings(
+                            { terrainRecipe: recipe },
+                            `${recipe} terrain recipe applied`,
+                          )}
+                        >
+                          {recipe}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="select-control">
+                      <span>Smoothing</span>
+                      <select
+                        value={settings.terrainSmoothing}
+                        onChange={(event) => patchSettings(
+                          { terrainSmoothing: event.target.value as TerrainSmoothing },
+                          `${event.target.value} terrain smoothing applied`,
+                        )}
+                      >
+                        {TERRAIN_SMOOTHING.map((smoothing) => (
+                          <option key={smoothing}>{smoothing}</option>
+                        ))}
+                      </select>
+                    </label>
+                    {slider("terrainSmoothingStrength", "Smoothing strength", 0, 1, 0.01)}
+                    <label className="select-control">
+                      <span>Field view</span>
+                      <select
+                        value={settings.terrainDebugView}
+                        onChange={(event) => patchSettings(
+                          { terrainDebugView: event.target.value as TerrainDebugView },
+                          `${event.target.value} terrain field view`,
+                        )}
+                      >
+                        {(["Final", "Elevation", "Slope", "Roughness"] as TerrainDebugView[]).map(
+                          (view) => <option key={view}>{view}</option>,
+                        )}
+                      </select>
+                    </label>
+                    <div className="style-option-grid terrain-lab-actions">
+                      <button type="button" onClick={() => activatePaintTarget("Terrain")}>
+                        <Paintbrush size={14} />
+                        Sculpt terrain
+                      </button>
+                      <button type="button" onClick={exportHeightmap}>
+                        <Download size={14} />
+                        Export heightmap
+                      </button>
+                    </div>
+                    <p className="section-copy terrain-grid-readout">
+                      {settings.terrainFieldSegments + 1} × {settings.terrainFieldSegments + 1} shared samples
+                    </p>
+                  </section>
+
+                  <section className="control-section">
+                    <div className="section-title">
                       <span>Terrain noise</span>
                       <span className="source-badge">ProceduralTerrains</span>
                     </div>
@@ -1973,6 +2195,127 @@ export function LandscapeStudio() {
                   ))}
                 </div>
               </section>
+            </>
+          )}
+
+          {tab === "Structures" && (
+            <>
+              <section className="control-section structure-lab-intro">
+                <div className="section-title">
+                  <span>Settlement grammar</span>
+                  <span className="source-badge">MarkovJunior</span>
+                </div>
+                <p className="section-copy">
+                  Ordered rewrite rules reserve wet and steep ground, grow clear plots beside the path,
+                  enforce spacing, then promote a landmark before the stylized kit is compiled.
+                </p>
+                <span className="mini-label">Structure template</span>
+                <div className="style-option-grid structure-style-grid">
+                  {STRUCTURE_STYLES.map((style) => (
+                    <button
+                      type="button"
+                      key={style}
+                      className={settings.structureStyle === style ? "is-active" : ""}
+                      onClick={() => patchSettings(
+                        { structureStyle: style, structureDebugView: "Final" },
+                        style === "Off" ? "Procedural structures hidden" : `${style} grammar applied`,
+                      )}
+                    >
+                      <House size={14} />
+                      <span>{style}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              {settings.structureStyle !== "Off" && (
+                <>
+                  <section className="control-section">
+                    <div className="section-title">
+                      <span>Composition</span>
+                      <span className="status-chip">{structurePlan.sites.length} placed</span>
+                    </div>
+                    {slider("structureDensity", "Settlement size", 0.15, 1, 0.01)}
+                    {slider("structureScale", "Building scale", 0.72, 1.35, 0.01)}
+                    {slider("structureVariation", "Variation", 0, 1, 0.01)}
+                    <Toggle
+                      label="Warm windows"
+                      detail="A restrained evening glow that follows the same scene lighting."
+                      checked={settings.structureWarmWindows}
+                      onChange={() => patchSettings(
+                        { structureWarmWindows: !settings.structureWarmWindows },
+                        `Warm cottage windows ${settings.structureWarmWindows ? "disabled" : "enabled"}`,
+                      )}
+                    />
+                    <button
+                      type="button"
+                      className="wide-action"
+                      onClick={() => patchSettings(
+                        { structureSeedOffset: settings.structureSeedOffset + 1 },
+                        `New structure layout · variation ${settings.structureSeedOffset + 1}`,
+                      )}
+                    >
+                      <Dice5 size={15} />
+                      New structure layout
+                    </button>
+                  </section>
+
+                  <section className="control-section">
+                    <div className="section-title"><span>Material direction</span></div>
+                    <div className="preset-grid structure-palette-grid">
+                      {STRUCTURE_PALETTES.map((palette) => (
+                        <button
+                          type="button"
+                          key={palette}
+                          className={settings.structurePalette === palette ? "is-active" : ""}
+                          onClick={() => patchSettings(
+                            { structurePalette: palette },
+                            `${palette} structure palette applied`,
+                          )}
+                        >
+                          {palette}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="control-section">
+                    <div className="section-title"><span>Rule diagnostics</span></div>
+                    <label className="select-control">
+                      <span>Scene view</span>
+                      <select
+                        value={settings.structureDebugView}
+                        onChange={(event) => patchSettings(
+                          { structureDebugView: event.target.value as StructureDebugView },
+                          `${event.target.value} structure view enabled`,
+                        )}
+                      >
+                        <option>Final</option>
+                        <option>Rule Plan</option>
+                      </select>
+                    </label>
+                    <div className="structure-diagnostics" aria-label="Structure rule diagnostics">
+                      <span><strong>{structurePlan.diagnostics.requestedSites}</strong> requested</span>
+                      <span><strong>{structurePlan.diagnostics.rejectedWater}</strong> wet rejected</span>
+                      <span><strong>{structurePlan.diagnostics.rejectedSlope}</strong> steep rejected</span>
+                      <span><strong>{structurePlan.diagnostics.rejectedOverlap}</strong> overlaps rejected</span>
+                    </div>
+                    <div className="structure-rule-list">
+                      {structurePlan.rules.map((rule) => (
+                        <span key={rule.rule}>
+                          <code>{rule.rule}</code>
+                          <small>{rule.applied}/{rule.matches}</small>
+                        </span>
+                      ))}
+                    </div>
+                    <p className="section-copy">
+                      Rule Plan reveals the accepted footprints. Final compiles them into a shared
+                      low-draw-call storybook kit with layered roofs, stone skirts, porches,
+                      framed windows, timber braces, and landscape-matched planting.
+                    </p>
+                  </section>
+                </>
+              )}
             </>
           )}
 
@@ -3188,6 +3531,7 @@ export function LandscapeStudio() {
           </p>
           <div className="paint-target-switch" aria-label="Paint material">
             {([
+              ["Terrain", Mountain],
               ["Water", Waves],
               ["Flowers", Flower2],
               ["Trees", TreePine],
@@ -3208,10 +3552,12 @@ export function LandscapeStudio() {
           <div className="paint-panel-scroll">
             <div className="paint-mode-row">
               <span className="mini-label">Brush action</span>
-              <div className={`segmented-control ${paintTarget === "Water" ? "" : "two-up"}`}>
-                {(paintTarget === "Water"
-                  ? (["Add", "Deepen", "Erase"] as LandscapePaintMode[])
-                  : (["Add", "Erase"] as LandscapePaintMode[])
+              <div className={`segmented-control ${paintTarget === "Water" ? "" : paintTarget === "Terrain" ? "four-up" : "two-up"}`}>
+                {(paintTarget === "Terrain"
+                  ? (["Raise", "Lower", "Flatten", "Smooth"] as LandscapePaintMode[])
+                  : paintTarget === "Water"
+                    ? (["Add", "Deepen", "Erase"] as LandscapePaintMode[])
+                    : (["Add", "Erase"] as LandscapePaintMode[])
                 ).map((mode) => (
                   <button
                     type="button"
@@ -3228,6 +3574,14 @@ export function LandscapeStudio() {
             <p className="paint-instruction">
               {paintWorkspaceMode === "Move View"
                 ? "Move the camera, then switch back to Paint. WASD moves and arrow keys rotate the viewpoint."
+                : paintTarget === "Terrain"
+                  ? paintMode === "Lower"
+                    ? "Drag to carve valleys and lower ground. Water and ecology remain attached to the edited field."
+                    : paintMode === "Flatten"
+                      ? "Drag to level the surrounding ground toward the height where the stroke began."
+                      : paintMode === "Smooth"
+                        ? "Drag to soften only the terrain beneath the brush while preserving the wider landform."
+                        : "Drag to raise hills and sculpt stronger silhouettes."
                 : paintTarget === "Water"
                 ? paintMode === "Deepen"
                   ? "Drag over water to make a deeper, darker channel or basin."
@@ -3267,8 +3621,27 @@ export function LandscapeStudio() {
 
             <div className="paint-brush-controls">
               {slider("waterBrushSize", "Brush size", 0.18, 2.4, 0.02)}
-              {slider("waterBrushStrength", paintTarget === "Water" ? "Depth / strength" : "Plant density", 0.1, 1, 0.01)}
+              {slider(
+                "waterBrushStrength",
+                paintTarget === "Terrain"
+                  ? "Sculpt strength"
+                  : paintTarget === "Water"
+                    ? "Depth / strength"
+                    : "Plant density",
+                0.1,
+                1,
+                0.01,
+              )}
             </div>
+
+            {paintTarget === "Terrain" && (
+              <div className="paint-material-options">
+                <span className="mini-label">Shared terrain field</span>
+                <p className="paint-option-note">
+                  Sculpting updates terrain, shore carving, trees, flowers, Lucky, and camera collision together. Switch Field view in Terrain Lab to inspect elevation, slope, or roughness.
+                </p>
+              </div>
+            )}
 
             {paintTarget === "Flowers" && (
               <div className="paint-material-options">

@@ -28,13 +28,19 @@ import {
   waterSeedFor,
   type CompositionPlan,
 } from "./composition";
-import { groundDirtAt, seededRandom, terrainHeightAt, valueNoise } from "./noise";
+import {
+  groundDirtAt,
+  seededRandom,
+  terrainDiagnosticsAt,
+  terrainHeightAt,
+  valueNoise,
+} from "./noise";
 import {
   ecologyEraseInfluenceAt,
   ecologyPaintSignature,
   paintedEcologyCandidates,
 } from "./ecologyPaint";
-import { ProceduralVillage } from "./ProceduralVillage";
+import { structureClearanceAt } from "./structureGrammar";
 import type {
   ExploreControlState,
   ExploreControlStore,
@@ -56,6 +62,9 @@ const StructuredAshTrees = lazy(() =>
 );
 const AtlasFlowerField = lazy(() =>
   import("./vegetation/AtlasFlowerField").then((module) => ({ default: module.AtlasFlowerField })),
+);
+const ProceduralVillage = lazy(() =>
+  import("./ProceduralVillage").then((module) => ({ default: module.ProceduralVillage })),
 );
 
 interface SceneProps {
@@ -134,9 +143,6 @@ function sceneRenderProfile(profile: ScenePerformanceProfile) {
 }
 
 const CORTIZ_GRASS_SCENE_URL = "/assets/stylized-components/grass-scene.glb";
-// Keep the procedural landmark system ready for a better art pass, but do not
-// show the current houses or wooden path/bridge kit in generated landscapes.
-const VILLAGE_ASSETS_ENABLED = false;
 const ALPINE_SKY_PROFILE: CortizSkyVisualProfile = {
   ...CORTIZ_SKY_PRESETS.Day.visual,
   skyLow: "#9fd8ee",
@@ -371,6 +377,11 @@ function terrainShapeKey(settings: StudioSettings) {
     settings.terrainRidge,
     settings.terrainWarp,
     settings.terrainFalloff,
+    settings.terrainRecipe,
+    settings.terrainSmoothing,
+    settings.terrainSmoothingStrength,
+    settings.terrainFieldSegments,
+    JSON.stringify(settings.terrainPaintStrokes),
     settings.infiniteChunkSize,
     settings.infiniteSegments,
     settings.infiniteScale,
@@ -442,6 +453,7 @@ function Terrain({ settings, flags }: { settings: StudioSettings; flags: SceneFl
     settings.terrainFinish,
     settings.terrainFinishTint,
     settings.terrainPatternScale,
+    settings.terrainDebugView,
     palette.groundLow,
     palette.groundHigh,
     flags.aoPreview,
@@ -469,7 +481,7 @@ function Terrain({ settings, flags }: { settings: StudioSettings; flags: SceneFl
     const size = infinite ? settings.infiniteChunkSize * 3 : 18;
     const segments = infinite
       ? Math.min(192, Math.max(24, Math.round(settings.infiniteSegments * 3)))
-      : 144;
+      : Math.max(48, Math.min(160, Math.round(settings.terrainFieldSegments)));
     const mesh = new THREE.PlaneGeometry(size, size, segments, segments);
     mesh.rotateX(-Math.PI / 2);
     const positions = mesh.attributes.position as THREE.BufferAttribute;
@@ -546,6 +558,21 @@ function Terrain({ settings, flags }: { settings: StudioSettings; flags: SceneFl
         const finish = terrainFinishAt(x, z, settings);
         color.lerp(finishColor, finish.mix * 0.55).multiplyScalar(finish.shade);
         if (flags.gtao) color.multiplyScalar(0.9 + blend * settings.aoStrength * 0.16);
+      }
+      if (settings.terrainDebugView !== "Final") {
+        const diagnostics = terrainDiagnosticsAt(x, z, settings);
+        const value = settings.terrainDebugView === "Elevation"
+          ? diagnostics.elevation
+          : settings.terrainDebugView === "Slope"
+            ? diagnostics.slope
+            : diagnostics.roughness;
+        if (settings.terrainDebugView === "Elevation") {
+          color.set("#163b53").lerp(new THREE.Color("#f6edc5"), value);
+        } else if (settings.terrainDebugView === "Slope") {
+          color.set("#193c2d").lerp(new THREE.Color("#ff9b52"), value);
+        } else {
+          color.set("#21335b").lerp(new THREE.Color("#f06fae"), value);
+        }
       }
       colors[index * 3] = color.r;
       colors[index * 3 + 1] = color.g;
@@ -1730,7 +1757,7 @@ function buildTerrainInteractionSurface(settings: StudioSettings) {
   const size = infinite ? settings.infiniteChunkSize * 3 : 18;
   const segments = infinite
     ? Math.min(96, Math.max(32, Math.round(settings.infiniteSegments * 1.5)))
-    : 72;
+    : Math.max(48, Math.min(96, Math.round(settings.terrainFieldSegments)));
   const surface = new THREE.PlaneGeometry(size, size, segments, segments);
   surface.rotateX(-Math.PI / 2);
   const positions = surface.attributes.position as THREE.BufferAttribute;
@@ -1890,6 +1917,14 @@ function LandscapePaintSurface({
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const modeColor = paintMode === "Erase"
     ? "#ff816f"
+    : paintTarget === "Terrain" && paintMode === "Lower"
+      ? "#ef7f50"
+      : paintTarget === "Terrain" && paintMode === "Flatten"
+        ? "#e7c76d"
+        : paintTarget === "Terrain" && paintMode === "Smooth"
+          ? "#7fc9df"
+          : paintTarget === "Terrain"
+            ? "#9de182"
     : paintTarget === "Water" && paintMode === "Deepen"
       ? "#176d9c"
       : paintTarget === "Water"
@@ -1944,9 +1979,10 @@ function LandscapePaintSurface({
   const showCursor = (point: THREE.Vector2) => {
     if (!cursorRef.current) return;
     cursorRef.current.visible = true;
+    const groundHeight = terrainHeightAt(point.x, point.y, settings);
     cursorRef.current.position.set(
       point.x,
-      Math.max(terrainHeightAt(point.x, point.y, settings), settings.waterLevel) + 0.035,
+      (paintTarget === "Terrain" ? groundHeight : Math.max(groundHeight, settings.waterLevel)) + 0.035,
       point.y,
     );
     if (Number.isFinite(cursorPoint.current.x)) {
@@ -1999,12 +2035,14 @@ function LandscapePaintSurface({
       z,
       radius: brushRadius,
       strength: settings.waterBrushStrength,
+      targetHeight: terrainHeightAt(x, z, settings),
     };
     draft.current.push(stroke);
     const index = draft.current.length - 1;
+    const groundHeight = terrainHeightAt(stroke.x, stroke.z, settings);
     dummy.position.set(
       stroke.x,
-      Math.max(terrainHeightAt(stroke.x, stroke.z, settings), settings.waterLevel) + 0.028,
+      (paintTarget === "Terrain" ? groundHeight : Math.max(groundHeight, settings.waterLevel)) + 0.028,
       stroke.z,
     );
     dummy.rotation.set(-Math.PI / 2, 0, strokeAngle);
@@ -2335,6 +2373,7 @@ function buildRockData(settings: StudioSettings): RockData[] {
     const z = anchor.z + Math.sin(angle) * clusterRadius;
     const composition = compositionMasksAt(x, z, settings);
     if (composition.water > 0.1 || composition.path > 0.52) continue;
+    if (structureClearanceAt(x, z, settings) > 0.08) continue;
     const y = terrainHeightAt(x, z, settings);
     if (y < settings.waterLevel + 0.045) continue;
     const variation = settings.rockVariation;
@@ -2384,6 +2423,11 @@ function MiniGrass({
     settings.grassMaxLength,
     settings.grassSegments,
     settings.grassTiltMax,
+    settings.structureStyle,
+    settings.structureSeedOffset,
+    settings.structureDensity,
+    settings.structureScale,
+    settings.structureVariation,
     settings.grassPatchScale,
     settings.grassShadowSamples,
     settings.grassShadowSampleY,
@@ -2483,6 +2527,7 @@ function MiniGrass({
         Math.abs(terrainHeightAt(x, z + 0.16, settings) - y),
       );
       if (y < settings.waterLevel + 0.09 || slope > 0.22) continue;
+      if (structureClearanceAt(x, z, settings) > 0.08) continue;
       const width = settings.grassMinWidth + random() * (settings.grassMaxWidth - settings.grassMinWidth);
       const height = settings.grassMinLength + random() * (settings.grassMaxLength - settings.grassMinLength);
       const dirt = groundDirtAt(x, z, settings);
@@ -3436,6 +3481,11 @@ function CortizFidelitySystem({
     settings.grassMaxLength,
     settings.grassSegments,
     settings.grassTiltMax,
+    settings.structureStyle,
+    settings.structureSeedOffset,
+    settings.structureDensity,
+    settings.structureScale,
+    settings.structureVariation,
   ].join("|");
   const field = useMemo(() => {
     const sampler = buildFidelitySurfaceSampler(terrainGeometry, settings.waterLevel);
@@ -3471,9 +3521,12 @@ function CortizFidelitySystem({
           composition.primaryOpen * 0.32,
           composition.secondaryOpen * 0.24,
         );
+        const structureClearing = structureClearanceAt(point.x, point.z, settings);
         const heightDistribution = THREE.MathUtils.lerp(0.62, 1.34, Math.pow(random(), 0.72));
         const tuftScale = THREE.MathUtils.lerp(0.72, 1.16, tuft);
-        const environmentScale = Math.max(0.18, 1 - disturbance);
+        const environmentScale = structureClearing > 0.12
+          ? 0.02
+          : Math.max(0.18, 1 - disturbance);
         dummy.position.set(point.x, point.y + 0.004, point.z);
         dummy.rotation.set(
           (random() - 0.5) * settings.grassTiltMax * 2,
@@ -3598,6 +3651,11 @@ function treeLayoutKey(settings: StudioSettings) {
     settings.foliageScale,
     settings.foliageSpread,
     settings.foliagePalette,
+    settings.structureStyle,
+    settings.structureSeedOffset,
+    settings.structureDensity,
+    settings.structureScale,
+    settings.structureVariation,
     ecologyPaintSignature(settings, "Trees"),
   ].join("|");
 }
@@ -3614,6 +3672,7 @@ function buildTreePlacements(settings: StudioSettings): TreePlacement[] {
   for (const candidate of painted) {
     const composition = compositionMasksAt(candidate.x, candidate.z, settings);
     if (composition.water > 0.04) continue;
+    if (structureClearanceAt(candidate.x, candidate.z, settings) > 0.08) continue;
     const y = terrainHeightAt(candidate.x, candidate.z, settings);
     if (y < settings.waterLevel + 0.14) continue;
     const slope = Math.max(
@@ -3659,6 +3718,7 @@ function buildTreePlacements(settings: StudioSettings): TreePlacement[] {
       composition.secondaryOpen > 0.54
     ) continue;
     if (ecologyEraseInfluenceAt(x, z, settings, "Trees") > 0.28) continue;
+    if (structureClearanceAt(x, z, settings) > 0.08) continue;
     const y = terrainHeightAt(x, z, settings);
     if (y < settings.waterLevel + 0.14) continue;
     const slope = Math.max(
@@ -5389,6 +5449,11 @@ function Shrubs({ settings, flags }: { settings: StudioSettings; flags: SceneFla
     settings.foliageSpread,
     settings.treeVariation,
     settings.foliagePalette,
+    settings.structureStyle,
+    settings.structureSeedOffset,
+    settings.structureDensity,
+    settings.structureScale,
+    settings.structureVariation,
   ].join("|");
   const field = useMemo(() => {
     const shrubCount = Math.round(settings.shrubDensity * 34);
@@ -5417,6 +5482,7 @@ function Shrubs({ settings, flags }: { settings: StudioSettings; flags: SceneFla
       const z = Math.sin(angle) * radius + (random() - 0.5) * 1.2;
       const y = terrainHeightAt(x, z, settings);
       if (y < settings.waterLevel + 0.08) continue;
+      if (structureClearanceAt(x, z, settings) > 0.08) continue;
       const baseSize = (0.18 + random() * 0.16)
         * settings.foliageScale
         * (1 + (random() - 0.5) * settings.treeVariation);
@@ -5609,6 +5675,11 @@ function Flowers({ settings, flags }: { settings: StudioSettings; flags: SceneFl
     settings.flowerMix,
     settings.flowerSize,
     settings.flowerDirtMax,
+    settings.structureStyle,
+    settings.structureSeedOffset,
+    settings.structureDensity,
+    settings.structureScale,
+    settings.structureVariation,
     ecologyPaintSignature(settings, "Flowers"),
   ].join("|");
   const field = useMemo(() => {
@@ -5684,6 +5755,7 @@ function Flowers({ settings, flags }: { settings: StudioSettings; flags: SceneFl
       const y = terrainHeightAt(x, z, settings);
       if (y < settings.waterLevel + 0.1) return false;
       if (composition.water > 0.03 || composition.path > (manual ? 0.72 : 0.32)) return false;
+      if (structureClearanceAt(x, z, settings) > 0.08) return false;
       if (!manual && composition.flowers < 0.16) return false;
       if (!manual && groundDirtAt(x, z, settings) > settings.flowerDirtMax) return false;
       if (ecologyEraseInfluenceAt(x, z, settings, "Flowers") > 0.28) return false;
@@ -5830,6 +5902,11 @@ function Rocks({ settings }: { settings: StudioSettings }) {
     settings.stylizedMetalness,
     settings.stylizedEnvIntensity,
     settings.stylizedFlatShading,
+    settings.structureStyle,
+    settings.structureSeedOffset,
+    settings.structureDensity,
+    settings.structureScale,
+    settings.structureVariation,
   ].join("|");
   const field = useMemo(() => {
     const rocks = buildRockData(settings);
@@ -6457,7 +6534,9 @@ function LuckyExplorer({
     walkAction.clampWhenFinished = false;
     walkAction.play();
     walkAction.setEffectiveWeight(0);
-    return () => walkAction.stop();
+    return () => {
+      walkAction.stop();
+    };
   }, [walkAction]);
 
   useEffect(
@@ -7740,11 +7819,13 @@ function World({
         {flags.showModels && <Rocks settings={settings} />}
       </Suspense>
       {flags.showModels && !fidelity && <Shrubs settings={settings} flags={flags} />}
-      {VILLAGE_ASSETS_ENABLED &&
-        flags.showModels &&
-        settings.terrainStyle === "Little Landscapes" && (
-          <ProceduralVillage settings={settings} />
-        )}
+      <Suspense fallback={null}>
+        {flags.showModels &&
+          settings.structureStyle !== "Off" &&
+          settings.terrainStyle === "Little Landscapes" && (
+            <ProceduralVillage settings={settings} performanceProfile={performanceProfile} />
+          )}
+      </Suspense>
       {flags.showModels && flags.treeRoots && <TreeRoots settings={settings} flags={flags} />}
       <Suspense fallback={null}>
         {flags.showModels && <ForestTrees settings={settings} flags={flags} />}

@@ -107,6 +107,90 @@ test("keeps natural water templates aligned across terrain and both water render
   assert.match(studio, /Surprise me/);
 });
 
+test("ships the shared Terrain Lab field, sculpting, diagnostics, export, and mobile tiers", async () => {
+  const [studio, mobile, scene, terrain, types, credits, licenses] = await Promise.all([
+    readFile(new URL("../app/components/LandscapeStudio.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/MobileLandscapePreview.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/scene/LandscapeScene.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/scene/noise.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/scene/types.ts", import.meta.url), "utf8"),
+    readFile(new URL("../ATTRIBUTIONS.md", import.meta.url), "utf8"),
+    readFile(new URL("../THIRD_PARTY_LICENSES.md", import.meta.url), "utf8"),
+  ]);
+  for (const recipe of [
+    "Original",
+    "Rolling Hills",
+    "Archipelago",
+    "River Valley",
+    "Canyon",
+    "Plateau",
+  ]) assert.match(studio, new RegExp(recipe));
+  for (const smoothing of ["Natural", "Soft", "Preserve Ridges", "Cleanup Spikes"]) {
+    assert.match(studio, new RegExp(smoothing));
+  }
+  assert.match(types, /LandscapePaintTarget = "Terrain" \| "Water" \| "Flowers" \| "Trees"/);
+  assert.match(types, /TerrainPaintMode = "Raise" \| "Lower" \| "Flatten" \| "Smooth"/);
+  assert.match(terrain, /terrainFieldCache = new WeakMap/);
+  assert.match(terrain, /applyTerrainSmoothing/);
+  assert.match(terrain, /applyTerrainSculpting/);
+  assert.match(terrain, /applyHydrologyAndPaths/);
+  assert.match(terrain, /terrainDiagnosticsAt/);
+  assert.match(scene, /settings\.terrainFieldSegments/);
+  assert.match(scene, /settings\.terrainDebugView/);
+  assert.match(studio, /Export heightmap/);
+  assert.match(studio, /512px terrain heightmap exported/);
+  assert.match(mobile, /terrainFieldSegments: 64/);
+  assert.match(mobile, /terrainFieldSegments: 96/);
+  assert.match(mobile, /terrainFieldSegments: 128/);
+  assert.match(mobile, /\["Terrain", Mountain\]/);
+  assert.match(credits, /THREE\.Terrain/);
+  assert.match(licenses, /Isaac Sukin/);
+});
+
+test("ships a terrain-aware Markov settlement grammar with cohesive batched structures", async () => {
+  const [studio, scene, grammar, village, types, credits, licenses] = await Promise.all([
+    readFile(new URL("../app/components/LandscapeStudio.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/scene/LandscapeScene.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/scene/structureGrammar.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/scene/ProceduralVillage.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/scene/types.ts", import.meta.url), "utf8"),
+    readFile(new URL("../ATTRIBUTIONS.md", import.meta.url), "utf8"),
+    readFile(new URL("../THIRD_PARTY_LICENSES.md", import.meta.url), "utf8"),
+  ]);
+  for (const template of [
+    "Cottage Hamlet",
+    "Lakeside Villas",
+    "Woodland Chapel",
+    "Watchtower Outpost",
+    "Mixed Village",
+  ]) assert.match(studio, new RegExp(template));
+  assert.match(types, /StructureDebugView = "Final" \| "Rule Plan"/);
+  assert.match(grammar, /water -> reserved/);
+  assert.match(grammar, /steep -> reserved/);
+  assert.match(grammar, /clear \+ path -> plot/);
+  assert.match(grammar, /plot \+ plot -> spacing/);
+  assert.match(grammar, /interface SettlementPlan/);
+  assert.match(grammar, /structureClearanceAt/);
+  assert.match(scene, /structureClearanceAt/);
+  assert.match(village, /instancedMesh/);
+  assert.match(village, /compileCottage/);
+  assert.match(village, /compileChapel/);
+  assert.match(village, /compileWatchtower/);
+  assert.match(village, /compilePavilion/);
+  assert.match(village, /addLayeredGableRoof/);
+  assert.match(village, /addCottageFacade/);
+  assert.match(village, /addGroundingPlants/);
+  assert.match(village, /IcosahedronGeometry/);
+  assert.match(village, /localRotation/);
+  assert.match(studio, /Storybook structure kit online/);
+  assert.match(scene, /const ProceduralVillage = lazy/);
+  assert.match(scene, /import\("\.\/ProceduralVillage"\)/);
+  assert.match(scene, /settings\.structureStyle !== "Off"/);
+  assert.match(credits, /MarkovJunior/);
+  assert.match(credits, /original \.NET interpreter.*not bundled/);
+  assert.match(licenses, /Maxim Gumin/);
+});
+
 test("uses WASD for movement and arrow keys for rotation in every camera mode", async () => {
   const [studio, scene] = await Promise.all([
     readFile(new URL("../app/components/LandscapeStudio.tsx", import.meta.url), "utf8"),
@@ -339,7 +423,7 @@ test("keeps Structured Ash and atlas flowers as lazy selectable vegetation optio
   await access(new URL("../public/assets/procedural-vegetation/gpu-flower-field/flower-petal-variants.png", import.meta.url));
 });
 
-test("keeps one touch-ready Landscape Paint tool for water, flowers, and trees", async () => {
+test("keeps one touch-ready Landscape Paint tool for terrain, water, flowers, and trees", async () => {
   const [studio, styles, scene, composition, ecology, types, ash, flowers] = await Promise.all([
     readFile(new URL("../app/components/LandscapeStudio.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),

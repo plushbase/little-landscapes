@@ -1,5 +1,33 @@
 export type BiomeName = "Meadow" | "Sakura" | "Alpine" | "Twilight";
 export type TerrainStyle = "Little Landscapes" | "Infinite Terrain";
+export type TerrainRecipe =
+  | "Original"
+  | "Rolling Hills"
+  | "Archipelago"
+  | "River Valley"
+  | "Canyon"
+  | "Plateau";
+export type TerrainSmoothing =
+  | "Natural"
+  | "Soft"
+  | "Preserve Ridges"
+  | "Cleanup Spikes";
+export type TerrainDebugView = "Final" | "Elevation" | "Slope" | "Roughness";
+export type TerrainPaintMode = "Raise" | "Lower" | "Flatten" | "Smooth";
+export type StructureStyle =
+  | "Off"
+  | "Cottage Hamlet"
+  | "Lakeside Villas"
+  | "Woodland Chapel"
+  | "Watchtower Outpost"
+  | "Mixed Village";
+export type StructurePalette =
+  | "Landscape Match"
+  | "Warm Plaster"
+  | "Forest Timber"
+  | "Sakura Clay"
+  | "Alpine Stone";
+export type StructureDebugView = "Final" | "Rule Plan";
 export type TreeStyle =
   | "Branching Grove"
   | "Dryad Broadleaf"
@@ -35,9 +63,9 @@ export type GrassSkyPresetName = "Day" | "Sunset" | "Night";
 export type GrassRenderMode = "Cortiz Fidelity" | "Landscape Integrated";
 export type GrassWindStyle = "Natural Breeze" | "Rolling Field";
 export type WaterPaintMode = "Off" | "Add" | "Deepen" | "Erase";
-export type LandscapePaintTarget = "Water" | "Flowers" | "Trees";
-export type LandscapePaintMode = "Add" | "Deepen" | "Erase";
-export type EcologyPaintTarget = Exclude<LandscapePaintTarget, "Water">;
+export type LandscapePaintTarget = "Terrain" | "Water" | "Flowers" | "Trees";
+export type LandscapePaintMode = "Add" | "Deepen" | "Erase" | TerrainPaintMode;
+export type EcologyPaintTarget = Exclude<LandscapePaintTarget, "Terrain" | "Water">;
 export type EcologyPaintMode = "Add" | "Erase";
 export type LandscapeBrushShape = "Precision" | "Ribbon" | "Area";
 export type WaterRenderer = "Anime Cells" | "Uber Stylized";
@@ -81,6 +109,12 @@ export interface LandscapePaintPoint {
   z: number;
   radius: number;
   strength: number;
+  /** Ground height captured when the stroke began, used by Flatten. */
+  targetHeight?: number;
+}
+
+export interface TerrainPaintStroke extends LandscapePaintPoint {
+  mode: TerrainPaintMode;
 }
 
 export interface EcologyPaintStroke extends LandscapePaintPoint {
@@ -130,6 +164,20 @@ export interface StudioSettings {
   terrainRidge: number;
   terrainWarp: number;
   terrainFalloff: number;
+  terrainRecipe: TerrainRecipe;
+  terrainSmoothing: TerrainSmoothing;
+  terrainSmoothingStrength: number;
+  terrainFieldSegments: number;
+  terrainDebugView: TerrainDebugView;
+  terrainPaintStrokes: TerrainPaintStroke[];
+  structureStyle: StructureStyle;
+  structurePalette: StructurePalette;
+  structureDensity: number;
+  structureScale: number;
+  structureVariation: number;
+  structureSeedOffset: number;
+  structureWarmWindows: boolean;
+  structureDebugView: StructureDebugView;
   infiniteChunkSize: number;
   infiniteSegments: number;
   infiniteScale: number;
@@ -541,6 +589,20 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   terrainRidge: 0.07,
   terrainWarp: 0.14,
   terrainFalloff: 0.92,
+  terrainRecipe: "Original",
+  terrainSmoothing: "Natural",
+  terrainSmoothingStrength: 0.34,
+  terrainFieldSegments: 144,
+  terrainDebugView: "Final",
+  terrainPaintStrokes: [],
+  structureStyle: "Cottage Hamlet",
+  structurePalette: "Landscape Match",
+  structureDensity: 0.62,
+  structureScale: 1,
+  structureVariation: 0.58,
+  structureSeedOffset: 0,
+  structureWarmWindows: true,
+  structureDebugView: "Final",
   infiniteChunkSize: 10,
   infiniteSegments: 48,
   infiniteScale: 0.08,

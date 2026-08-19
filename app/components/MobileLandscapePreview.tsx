@@ -9,6 +9,7 @@ import {
   Hand,
   LockKeyhole,
   Moon,
+  Mountain,
   Paintbrush,
   RotateCcw,
   Smartphone,
@@ -34,6 +35,8 @@ import {
   type ScenePerformanceProfile,
   type SceneHandle,
   type StudioSettings,
+  type TerrainPaintMode,
+  type TerrainPaintStroke,
   type WaterPaintStroke,
 } from "./scene/types";
 import styles from "./MobileLandscapePreview.module.css";
@@ -42,6 +45,23 @@ function nextSeed(current: number) {
   let seed = Math.floor(100000 + Math.random() * 899999);
   if (seed === current) seed = seed >= 999999 ? 100000 : seed + 1;
   return seed;
+}
+
+function compatibleMobilePaintMode(
+  target: LandscapePaintTarget,
+  current: LandscapePaintMode,
+): LandscapePaintMode {
+  if (target === "Terrain") {
+    return (["Raise", "Lower", "Flatten", "Smooth"] as LandscapePaintMode[]).includes(current)
+      ? current
+      : "Raise";
+  }
+  if (target === "Water") {
+    return (["Add", "Deepen", "Erase"] as LandscapePaintMode[]).includes(current)
+      ? current
+      : "Add";
+  }
+  return current === "Add" || current === "Erase" ? current : "Add";
 }
 
 function usePreviewFps() {
@@ -96,6 +116,7 @@ interface MobileQualityBudget {
   flowerMaxCount: number;
   rockCount: number;
   infiniteSegments: number;
+  terrainFieldSegments: number;
   rippleRings: number;
   shoreline: boolean;
   foliageShadows: boolean;
@@ -118,6 +139,7 @@ const MOBILE_QUALITY_BUDGETS: Record<MobileQualityLevel, MobileQualityBudget> = 
     flowerMaxCount: 96,
     rockCount: 10,
     infiniteSegments: 28,
+    terrainFieldSegments: 64,
     rippleRings: 1,
     shoreline: false,
     foliageShadows: false,
@@ -136,6 +158,7 @@ const MOBILE_QUALITY_BUDGETS: Record<MobileQualityLevel, MobileQualityBudget> = 
     flowerMaxCount: 176,
     rockCount: 14,
     infiniteSegments: 36,
+    terrainFieldSegments: 96,
     rippleRings: 2,
     shoreline: false,
     foliageShadows: true,
@@ -154,6 +177,7 @@ const MOBILE_QUALITY_BUDGETS: Record<MobileQualityLevel, MobileQualityBudget> = 
     flowerMaxCount: 257,
     rockCount: 18,
     infiniteSegments: 48,
+    terrainFieldSegments: 128,
     rippleRings: 3,
     shoreline: false,
     foliageShadows: true,
@@ -168,6 +192,7 @@ type PermissionAwareDeviceOrientationEvent = typeof DeviceOrientationEvent & {
 interface PaintSnapshot {
   waterPaintStrokes: WaterPaintStroke[];
   ecologyPaintStrokes: EcologyPaintStroke[];
+  terrainPaintStrokes: TerrainPaintStroke[];
 }
 
 interface MobileLandscapePreviewProps {
@@ -231,6 +256,10 @@ export function MobileLandscapePreview({
     flowerMaxCount: Math.min(settings.flowerMaxCount, qualityBudget.flowerMaxCount),
     rockCount: Math.min(settings.rockCount, qualityBudget.rockCount),
     infiniteSegments: Math.min(settings.infiniteSegments, qualityBudget.infiniteSegments),
+    terrainFieldSegments: Math.min(
+      settings.terrainFieldSegments,
+      qualityBudget.terrainFieldSegments,
+    ),
     rippleRings: Math.min(settings.rippleRings, qualityBudget.rippleRings),
     waterDeepColor: settings.biome === "Alpine" ? settings.waterDeepColor : "#287fa8",
     waterMidColor: settings.biome === "Alpine" ? settings.waterMidColor : "#63bdd0",
@@ -322,7 +351,7 @@ export function MobileLandscapePreview({
     setSettings((current) => ({
       ...current,
       seed: nextSeed(current.seed),
-      waterSeed: current.waterSeedLocked ? current.waterSeed : nextSeed(current.waterSeed),
+      waterSeed: current.separateWaterSeed ? current.waterSeed : nextSeed(current.waterSeed),
     }));
   }, []);
 
@@ -562,14 +591,23 @@ export function MobileLandscapePreview({
     const snapshot: PaintSnapshot = {
       waterPaintStrokes: [...(settings.waterPaintStrokes ?? [])],
       ecologyPaintStrokes: [...(settings.ecologyPaintStrokes ?? [])],
+      terrainPaintStrokes: [...(settings.terrainPaintStrokes ?? [])],
     };
     setPaintUndoStack((current) => [...current.slice(-11), snapshot]);
-  }, [settings.ecologyPaintStrokes, settings.waterPaintStrokes]);
+  }, [settings.ecologyPaintStrokes, settings.terrainPaintStrokes, settings.waterPaintStrokes]);
 
   const commitLandscapePaint = useCallback((points: LandscapePaintPoint[]) => {
     if (!points.length) return;
     rememberPaintState();
     setSettings((current) => {
+      if (paintTarget === "Terrain") {
+        const mode = paintMode as TerrainPaintMode;
+        const strokes: TerrainPaintStroke[] = points.map((point) => ({ ...point, mode }));
+        return {
+          ...current,
+          terrainPaintStrokes: [...(current.terrainPaintStrokes ?? []), ...strokes].slice(-96),
+        };
+      }
       if (paintTarget === "Water") {
         const mode = paintMode as WaterPaintStroke["mode"];
         const strokes: WaterPaintStroke[] = points.map((point, index) => ({
@@ -598,14 +636,16 @@ export function MobileLandscapePreview({
 
   const selectPaintTarget = useCallback((target: LandscapePaintTarget) => {
     setPaintTarget(target);
-    if (target !== "Water" && paintMode === "Deepen") setPaintMode("Add");
-  }, [paintMode]);
+    setPaintMode((current) => compatibleMobilePaintMode(target, current));
+  }, []);
 
   const clearPaintTarget = useCallback(() => {
     rememberPaintState();
-    setSettings((current) => paintTarget === "Water"
-      ? { ...current, waterPaintStrokes: [] }
-      : {
+    setSettings((current) => paintTarget === "Terrain"
+      ? { ...current, terrainPaintStrokes: [] }
+      : paintTarget === "Water"
+        ? { ...current, waterPaintStrokes: [] }
+        : {
           ...current,
           ecologyPaintStrokes: (current.ecologyPaintStrokes ?? []).filter(
             (stroke) => stroke.target !== paintTarget,
@@ -634,19 +674,29 @@ export function MobileLandscapePreview({
     });
   }, [stopExploreMovement]);
 
-  const paintedPointCount = paintTarget === "Water"
-    ? (settings.waterPaintStrokes ?? []).length
-    : (settings.ecologyPaintStrokes ?? []).filter((stroke) => stroke.target === paintTarget).length;
+  const paintedPointCount = paintTarget === "Terrain"
+    ? (settings.terrainPaintStrokes ?? []).length
+    : paintTarget === "Water"
+      ? (settings.waterPaintStrokes ?? []).length
+      : (settings.ecologyPaintStrokes ?? []).filter((stroke) => stroke.target === paintTarget).length;
 
-  const paintInstruction = paintTarget === "Water"
-    ? paintMode === "Deepen"
-      ? "Drag over water to deepen a channel or pond."
+  const paintInstruction = paintTarget === "Terrain"
+    ? paintMode === "Lower"
+      ? "Drag to carve lower ground."
+      : paintMode === "Flatten"
+        ? "Drag to level the ground from your starting height."
+        : paintMode === "Smooth"
+          ? "Drag to soften rough terrain beneath the brush."
+          : "Drag to raise hills."
+    : paintTarget === "Water"
+      ? paintMode === "Deepen"
+        ? "Drag over water to deepen a channel or pond."
+        : paintMode === "Erase"
+          ? "Drag to trim water and reshape the shoreline."
+          : "Drag connected ponds and streams; the channel follows lower ground."
       : paintMode === "Erase"
-        ? "Drag to trim water and reshape the shoreline."
-        : "Drag connected ponds and streams; the channel follows lower ground."
-    : paintMode === "Erase"
-      ? `Drag to remove ${paintTarget.toLowerCase()}.`
-      : `Drag to place natural clusters of ${paintTarget.toLowerCase()}.`;
+        ? `Drag to remove ${paintTarget.toLowerCase()}.`
+        : `Drag to place natural clusters of ${paintTarget.toLowerCase()}.`;
 
   const motionMessage = paintOpen
     ? `Canvas locked · ${paintInstruction}`
@@ -799,6 +849,7 @@ export function MobileLandscapePreview({
 
           <div className={styles.paintTargets} aria-label="Paint material">
             {([
+              ["Terrain", Mountain],
               ["Water", Waves],
               ["Flowers", Flower2],
               ["Trees", TreePine],
@@ -817,9 +868,11 @@ export function MobileLandscapePreview({
           </div>
 
           <div className={styles.paintActions} aria-label="Brush action">
-            {(paintTarget === "Water"
-              ? (["Add", "Deepen", "Erase"] as LandscapePaintMode[])
-              : (["Add", "Erase"] as LandscapePaintMode[])
+            {(paintTarget === "Terrain"
+              ? (["Raise", "Lower", "Flatten", "Smooth"] as LandscapePaintMode[])
+              : paintTarget === "Water"
+                ? (["Add", "Deepen", "Erase"] as LandscapePaintMode[])
+                : (["Add", "Erase"] as LandscapePaintMode[])
             ).map((mode) => (
               <button
                 type="button"
@@ -867,7 +920,7 @@ export function MobileLandscapePreview({
               />
             </label>
             <label>
-              <span>{paintTarget === "Water" ? "Strength" : "Density"} <output>{settings.waterBrushStrength.toFixed(2)}</output></span>
+              <span>{paintTarget === "Terrain" ? "Sculpt strength" : paintTarget === "Water" ? "Strength" : "Density"} <output>{settings.waterBrushStrength.toFixed(2)}</output></span>
               <input
                 type="range"
                 min="0.1"

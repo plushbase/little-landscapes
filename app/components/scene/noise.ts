@@ -168,22 +168,21 @@ export function fbm(
   );
 }
 
-export function terrainHeightAt(
-  x: number,
-  z: number,
-  settings: StudioSettings,
-) {
+function infiniteTerrainHeightAt(x: number, z: number, settings: StudioSettings) {
   const offset = seedDomain(settings.seed);
-  if (settings.terrainStyle === "Infinite Terrain") {
-    // mesqme/infinite-terrain samples one deterministic world-space noise field
-    // continuously across every chunk. A restrained second octave keeps that
-    // unbounded character while remaining smooth in this editor preview.
-    const px = x * settings.infiniteScale + offset[0];
-    const pz = z * settings.infiniteScale + offset[1];
-    const broad = vnoise2(px, pz) * 2 - 1;
-    const detail = vnoise2(px * 2.04 + 31.7, pz * 2.04 - 19.3) * 2 - 1;
-    return (broad * 0.82 + detail * 0.18) * settings.infiniteAmplitude;
-  }
+  // mesqme/infinite-terrain samples one deterministic world-space noise field
+  // continuously across every chunk. A restrained second octave keeps that
+  // unbounded character while remaining smooth in this editor preview.
+  const px = x * settings.infiniteScale + offset[0];
+  const pz = z * settings.infiniteScale + offset[1];
+  const broad = vnoise2(px, pz) * 2 - 1;
+  const detail = vnoise2(px * 2.04 + 31.7, pz * 2.04 - 19.3) * 2 - 1;
+  return (broad * 0.82 + detail * 0.18) * settings.infiniteAmplitude;
+}
+
+/** Macro terrain before filters, sculpting, water, shore and path carving. */
+function littleTerrainBaseHeightAt(x: number, z: number, settings: StudioSettings) {
+  const offset = seedDomain(settings.seed);
   // Sample the source-derived fractals over a broader domain so hills roll
   // into one another instead of exposing small, choppy elevation changes.
   const frequency = (settings.terrainNoiseScale * 0.1) / 21;
@@ -239,13 +238,78 @@ export function terrainHeightAt(
   const channelDepth =
     channel * heightScale * (0.04 + settings.terrainRoughness * 0.018) * rim;
 
-  let directedHeight = Math.max(
+  return Math.max(
     -0.46,
     Math.min(
       heightScale * 1.15,
       crown + rollingHeight + ridgeHeight + fineHeight - channelDepth - 0.27,
     ),
   );
+}
+
+function terrainRecipeHeightAt(
+  baseHeight: number,
+  x: number,
+  z: number,
+  settings: StudioSettings,
+) {
+  if (settings.terrainRecipe === "Original") return baseHeight;
+  const heightScale = settings.terrainHeight;
+  const broad = fbm(x, z, settings.seed + 13031, {
+    octaves: 3,
+    persistence: 0.48,
+    lacunarity: 1.92,
+    frequency: 0.095,
+  });
+  switch (settings.terrainRecipe) {
+    case "Rolling Hills": {
+      const rollingTarget = -0.2 + (broad - 0.34) * heightScale * 0.92;
+      return baseHeight * 0.42 + rollingTarget * 0.58;
+    }
+    case "Archipelago": {
+      const islandField = fbm(x, z, settings.seed + 27109, {
+        octaves: 3,
+        persistence: 0.54,
+        lacunarity: 2.08,
+        frequency: 0.19,
+      });
+      const islandMask = smoothstep(0.37, 0.69, islandField + (broad - 0.5) * 0.22);
+      const floor = settings.waterLevel - 0.3;
+      return floor + (baseHeight - floor) * (0.16 + islandMask * 0.98);
+    }
+    case "River Valley": {
+      const composition = compositionMasksAt(x, z, settings);
+      const valley = Math.max(composition.stream, composition.water * 0.58);
+      return baseHeight - valley * heightScale * 0.22;
+    }
+    case "Canyon": {
+      const composition = compositionMasksAt(x, z, settings);
+      const channel = Math.max(composition.stream, composition.water * 0.46);
+      const shoulder = smoothstep(0.08, 0.38, channel) - smoothstep(0.54, 0.9, channel);
+      return baseHeight - channel * heightScale * 0.38 + shoulder * heightScale * 0.1;
+    }
+    case "Plateau": {
+      const stepSize = Math.max(0.16, heightScale * 0.14);
+      const normalized = (baseHeight + 0.62) / stepSize;
+      const lower = Math.floor(normalized);
+      const fraction = normalized - lower;
+      const softStep = lower + smoothstep(0.32, 0.68, fraction);
+      const plateau = softStep * stepSize - 0.62;
+      return baseHeight * 0.3 + plateau * 0.7;
+    }
+    default:
+      return baseHeight;
+  }
+}
+
+function applyHydrologyAndPaths(
+  sourceHeight: number,
+  x: number,
+  z: number,
+  settings: StudioSettings,
+) {
+  let directedHeight = sourceHeight;
+  const heightScale = settings.terrainHeight;
   const composition = compositionMasksAt(x, z, settings);
   const plan = compositionPlanFor(settings);
   const bodyDepth = plan.waterBodies.reduce((depth, body) => {
@@ -264,6 +328,296 @@ export function terrainHeightAt(
   directedHeight += (shoreTarget - directedHeight) * composition.shore * 0.58;
   directedHeight -= composition.path * (0.045 + settings.terrainRoughness * 0.02);
   return Math.max(-1.18, Math.min(heightScale * 1.15, directedHeight));
+}
+
+interface TerrainField {
+  halfSize: number;
+  segments: number;
+  width: number;
+  shaped: Float32Array;
+  height: Float32Array;
+  elevation: Float32Array;
+  slope: Float32Array;
+  roughness: Float32Array;
+}
+
+const LITTLE_TERRAIN_SIZE = 18;
+const terrainFieldCache = new WeakMap<StudioSettings, TerrainField>();
+
+function gridIndex(x: number, z: number, width: number) {
+  return z * width + x;
+}
+
+function boxSmooth(source: Float32Array, width: number, mix: number) {
+  const result = new Float32Array(source.length);
+  const height = source.length / width;
+  for (let z = 0; z < height; z += 1) {
+    for (let x = 0; x < width; x += 1) {
+      let total = 0;
+      let count = 0;
+      for (let dz = -1; dz <= 1; dz += 1) {
+        const sampleZ = z + dz;
+        if (sampleZ < 0 || sampleZ >= height) continue;
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const sampleX = x + dx;
+          if (sampleX < 0 || sampleX >= width) continue;
+          total += source[gridIndex(sampleX, sampleZ, width)];
+          count += 1;
+        }
+      }
+      const index = gridIndex(x, z, width);
+      const average = total / Math.max(1, count);
+      result[index] = source[index] + (average - source[index]) * mix;
+    }
+  }
+  return result;
+}
+
+function medianSmooth(source: Float32Array, width: number, mix: number) {
+  const result = new Float32Array(source.length);
+  const height = source.length / width;
+  const neighbors: number[] = [];
+  for (let z = 0; z < height; z += 1) {
+    for (let x = 0; x < width; x += 1) {
+      neighbors.length = 0;
+      for (let dz = -1; dz <= 1; dz += 1) {
+        const sampleZ = z + dz;
+        if (sampleZ < 0 || sampleZ >= height) continue;
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const sampleX = x + dx;
+          if (sampleX < 0 || sampleX >= width) continue;
+          neighbors.push(source[gridIndex(sampleX, sampleZ, width)]);
+        }
+      }
+      neighbors.sort((a, b) => a - b);
+      const middle = Math.floor(neighbors.length / 2);
+      const median = neighbors.length % 2
+        ? neighbors[middle]
+        : (neighbors[middle - 1] + neighbors[middle]) * 0.5;
+      const index = gridIndex(x, z, width);
+      result[index] = source[index] + (median - source[index]) * mix;
+    }
+  }
+  return result;
+}
+
+function conservativeSmooth(source: Float32Array, width: number, strength: number) {
+  const result = new Float32Array(source);
+  const height = source.length / width;
+  const rangeMultiplier = 1.45 - strength * 0.72;
+  for (let z = 1; z < height - 1; z += 1) {
+    for (let x = 1; x < width - 1; x += 1) {
+      let minimum = Number.POSITIVE_INFINITY;
+      let maximum = Number.NEGATIVE_INFINITY;
+      for (let dz = -1; dz <= 1; dz += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          if (dx === 0 && dz === 0) continue;
+          const value = source[gridIndex(x + dx, z + dz, width)];
+          minimum = Math.min(minimum, value);
+          maximum = Math.max(maximum, value);
+        }
+      }
+      const middle = (minimum + maximum) * 0.5;
+      const halfRange = (maximum - minimum) * 0.5 * rangeMultiplier;
+      const index = gridIndex(x, z, width);
+      result[index] = Math.max(middle - halfRange, Math.min(middle + halfRange, source[index]));
+    }
+  }
+  return result;
+}
+
+function applyTerrainSmoothing(source: Float32Array, width: number, settings: StudioSettings) {
+  const strength = clamp01(settings.terrainSmoothingStrength);
+  if (strength <= 0.001) return source;
+  switch (settings.terrainSmoothing) {
+    case "Soft": {
+      const first = boxSmooth(source, width, 0.32 + strength * 0.42);
+      return boxSmooth(first, width, 0.24 + strength * 0.36);
+    }
+    case "Preserve Ridges": {
+      const conserved = conservativeSmooth(source, width, strength);
+      return boxSmooth(conserved, width, 0.05 + strength * 0.1);
+    }
+    case "Cleanup Spikes": {
+      const median = medianSmooth(source, width, 0.38 + strength * 0.58);
+      return boxSmooth(median, width, 0.04 + strength * 0.08);
+    }
+    case "Natural":
+    default:
+      return boxSmooth(source, width, 0.1 + strength * 0.26);
+  }
+}
+
+function sculptInfluence(distance: number, radius: number, strength: number) {
+  if (distance >= radius) return 0;
+  const normalized = distance / Math.max(radius, 0.001);
+  return (1 - normalized * normalized * (3 - 2 * normalized)) * clamp01(strength);
+}
+
+function applyTerrainSculpting(
+  source: Float32Array,
+  width: number,
+  segments: number,
+  settings: StudioSettings,
+) {
+  const strokes = settings.terrainPaintStrokes ?? [];
+  if (!strokes.length) return source;
+  const result = new Float32Array(source);
+  const step = LITTLE_TERRAIN_SIZE / segments;
+  const half = LITTLE_TERRAIN_SIZE * 0.5;
+  for (const stroke of strokes) {
+    const radius = Math.max(stroke.radius, step * 1.25);
+    const minX = Math.max(0, Math.floor((stroke.x - radius + half) / step));
+    const maxX = Math.min(segments, Math.ceil((stroke.x + radius + half) / step));
+    const minZ = Math.max(0, Math.floor((stroke.z - radius + half) / step));
+    const maxZ = Math.min(segments, Math.ceil((stroke.z + radius + half) / step));
+    const smoothingSource = stroke.mode === "Smooth" ? boxSmooth(result, width, 1) : null;
+    for (let zIndex = minZ; zIndex <= maxZ; zIndex += 1) {
+      const worldZ = -half + zIndex * step;
+      for (let xIndex = minX; xIndex <= maxX; xIndex += 1) {
+        const worldX = -half + xIndex * step;
+        const influence = sculptInfluence(
+          Math.hypot(worldX - stroke.x, worldZ - stroke.z),
+          radius,
+          stroke.strength,
+        );
+        if (influence <= 0) continue;
+        const index = gridIndex(xIndex, zIndex, width);
+        const displacement = settings.terrainHeight * 0.12 * influence;
+        if (stroke.mode === "Raise") result[index] += displacement;
+        else if (stroke.mode === "Lower") result[index] -= displacement;
+        else if (stroke.mode === "Flatten") {
+          const target = stroke.targetHeight ?? settings.waterLevel + 0.28;
+          result[index] += (target - result[index]) * influence * 0.72;
+        } else if (smoothingSource) {
+          result[index] += (smoothingSource[index] - result[index]) * influence * 0.86;
+        }
+      }
+    }
+  }
+  return result;
+}
+
+function buildTerrainField(settings: StudioSettings): TerrainField {
+  const segments = Math.max(48, Math.min(160, Math.round(settings.terrainFieldSegments || 144)));
+  const width = segments + 1;
+  const halfSize = LITTLE_TERRAIN_SIZE * 0.5;
+  const step = LITTLE_TERRAIN_SIZE / segments;
+  const source = new Float32Array(width * width);
+  for (let zIndex = 0; zIndex <= segments; zIndex += 1) {
+    const z = -halfSize + zIndex * step;
+    for (let xIndex = 0; xIndex <= segments; xIndex += 1) {
+      const x = -halfSize + xIndex * step;
+      const base = littleTerrainBaseHeightAt(x, z, settings);
+      source[gridIndex(xIndex, zIndex, width)] = terrainRecipeHeightAt(base, x, z, settings);
+    }
+  }
+  const smoothed = applyTerrainSmoothing(source, width, settings);
+  const shaped = applyTerrainSculpting(smoothed, width, segments, settings);
+  const height = new Float32Array(shaped.length);
+  let minimum = Number.POSITIVE_INFINITY;
+  let maximum = Number.NEGATIVE_INFINITY;
+  for (let zIndex = 0; zIndex <= segments; zIndex += 1) {
+    const z = -halfSize + zIndex * step;
+    for (let xIndex = 0; xIndex <= segments; xIndex += 1) {
+      const x = -halfSize + xIndex * step;
+      const index = gridIndex(xIndex, zIndex, width);
+      const value = applyHydrologyAndPaths(shaped[index], x, z, settings);
+      height[index] = value;
+      minimum = Math.min(minimum, value);
+      maximum = Math.max(maximum, value);
+    }
+  }
+  const elevation = new Float32Array(height.length);
+  const slope = new Float32Array(height.length);
+  const roughness = new Float32Array(height.length);
+  const range = Math.max(0.001, maximum - minimum);
+  for (let zIndex = 0; zIndex <= segments; zIndex += 1) {
+    for (let xIndex = 0; xIndex <= segments; xIndex += 1) {
+      const index = gridIndex(xIndex, zIndex, width);
+      const left = height[gridIndex(Math.max(0, xIndex - 1), zIndex, width)];
+      const right = height[gridIndex(Math.min(segments, xIndex + 1), zIndex, width)];
+      const top = height[gridIndex(xIndex, Math.max(0, zIndex - 1), width)];
+      const bottom = height[gridIndex(xIndex, Math.min(segments, zIndex + 1), width)];
+      const localSlope = Math.hypot((right - left) / (step * 2), (bottom - top) / (step * 2));
+      const average = (left + right + top + bottom) * 0.25;
+      elevation[index] = clamp01((height[index] - minimum) / range);
+      slope[index] = smoothstep(0.03, 0.82, localSlope);
+      roughness[index] = smoothstep(0.006, 0.12, Math.abs(height[index] - average));
+    }
+  }
+  return { halfSize, segments, width, shaped, height, elevation, slope, roughness };
+}
+
+function terrainFieldFor(settings: StudioSettings) {
+  const cached = terrainFieldCache.get(settings);
+  if (cached) return cached;
+  const field = buildTerrainField(settings);
+  terrainFieldCache.set(settings, field);
+  return field;
+}
+
+function sampleTerrainGrid(field: TerrainField, values: Float32Array, x: number, z: number) {
+  const normalizedX = clamp01((x + field.halfSize) / (field.halfSize * 2)) * field.segments;
+  const normalizedZ = clamp01((z + field.halfSize) / (field.halfSize * 2)) * field.segments;
+  const x0 = Math.floor(normalizedX);
+  const z0 = Math.floor(normalizedZ);
+  const x1 = Math.min(field.segments, x0 + 1);
+  const z1 = Math.min(field.segments, z0 + 1);
+  const blendX = normalizedX - x0;
+  const blendZ = normalizedZ - z0;
+  const top = values[gridIndex(x0, z0, field.width)] * (1 - blendX) +
+    values[gridIndex(x1, z0, field.width)] * blendX;
+  const bottom = values[gridIndex(x0, z1, field.width)] * (1 - blendX) +
+    values[gridIndex(x1, z1, field.width)] * blendX;
+  return top * (1 - blendZ) + bottom * blendZ;
+}
+
+export interface TerrainDiagnostics {
+  elevation: number;
+  slope: number;
+  roughness: number;
+  shapedHeight: number;
+  finalHeight: number;
+}
+
+/** Shared cached field sampled by geometry, ecology, water, camera and collision. */
+export function terrainHeightAt(x: number, z: number, settings: StudioSettings) {
+  if (settings.terrainStyle === "Infinite Terrain") {
+    return infiniteTerrainHeightAt(x, z, settings);
+  }
+  const field = terrainFieldFor(settings);
+  return sampleTerrainGrid(field, field.height, x, z);
+}
+
+export function terrainDiagnosticsAt(
+  x: number,
+  z: number,
+  settings: StudioSettings,
+): TerrainDiagnostics {
+  if (settings.terrainStyle === "Infinite Terrain") {
+    const finalHeight = infiniteTerrainHeightAt(x, z, settings);
+    const step = 0.16;
+    const slope = Math.hypot(
+      infiniteTerrainHeightAt(x + step, z, settings) - finalHeight,
+      infiniteTerrainHeightAt(x, z + step, settings) - finalHeight,
+    ) / step;
+    return {
+      elevation: clamp01(finalHeight / Math.max(0.01, settings.infiniteAmplitude) * 0.5 + 0.5),
+      slope: smoothstep(0.03, 0.82, slope),
+      roughness: 0,
+      shapedHeight: finalHeight,
+      finalHeight,
+    };
+  }
+  const field = terrainFieldFor(settings);
+  return {
+    elevation: sampleTerrainGrid(field, field.elevation, x, z),
+    slope: sampleTerrainGrid(field, field.slope, x, z),
+    roughness: sampleTerrainGrid(field, field.roughness, x, z),
+    shapedHeight: sampleTerrainGrid(field, field.shaped, x, z),
+    finalHeight: sampleTerrainGrid(field, field.height, x, z),
+  };
 }
 
 /** Shared Stylized Components dirt mask for terrain, blades and flowers. */

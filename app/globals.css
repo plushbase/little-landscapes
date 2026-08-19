@@ -627,7 +627,7 @@ input:focus-visible {
 }
 .inspector-tabs {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   gap: 3px;
   margin: 0 14px 10px;
   padding: 4px;
@@ -1051,6 +1051,74 @@ input[type="range"]::-moz-range-thumb {
 }
 .environment-style-contract {
   margin-bottom: 0;
+}
+.structure-style-grid,
+.structure-palette-grid {
+  margin-bottom: 10px;
+}
+.structure-style-grid button {
+  min-height: 44px;
+  line-height: 1.2;
+}
+.wide-action {
+  width: 100%;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 10px;
+  border: 1px solid rgba(154, 240, 195, 0.2);
+  border-radius: 9px;
+  color: var(--accent);
+  background: rgba(154, 240, 195, 0.06);
+  font-size: 10px;
+}
+.wide-action:hover {
+  background: rgba(154, 240, 195, 0.1);
+}
+.structure-diagnostics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.structure-diagnostics span {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: #83938a;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 8px;
+}
+.structure-diagnostics strong {
+  color: #d9e5de;
+  font-size: 12px;
+}
+.structure-rule-list {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.structure-rule-list > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  color: #93a49a;
+  background: rgba(255, 255, 255, 0.025);
+}
+.structure-rule-list code {
+  color: #b9cec1;
+  font-size: 8px;
+}
+.structure-rule-list small {
+  color: var(--accent);
+  font-size: 8px;
 }
 .lab-seed-row {
   grid-template-columns: 1fr 34px;
@@ -1826,7 +1894,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .paint-target-switch {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   padding: 8px 10px;
   border-bottom: 1px solid var(--line);
@@ -1867,6 +1935,19 @@ input[type="range"]::-moz-range-thumb {
 }
 .segmented-control.two-up {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.segmented-control.four-up {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.terrain-recipe-grid {
+  margin: 6px 0 12px;
+}
+.terrain-lab-actions {
+  margin-top: 8px;
+}
+.terrain-grid-readout {
+  margin-top: 8px;
+  text-align: right;
 }
 .paint-instruction {
   min-height: 34px;

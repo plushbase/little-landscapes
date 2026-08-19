@@ -13,6 +13,7 @@ import {
 } from "../ecologyPaint";
 import { FOLIAGE_PALETTES } from "../environment";
 import { seededRandom, terrainHeightAt } from "../noise";
+import { structureClearanceAt } from "../structureGrammar";
 import type { SceneFlags, StudioSettings } from "../types";
 import { compileAshTree } from "./structuredAshGenerator";
 
@@ -68,6 +69,7 @@ function ashPlacements(settings: StudioSettings): AshPlacement[] {
   for (const candidate of painted) {
     const masks = compositionMasksAt(candidate.x, candidate.z, settings);
     if (masks.water > 0.035) continue;
+    if (structureClearanceAt(candidate.x, candidate.z, settings) > 0.08) continue;
     const y = terrainHeightAt(candidate.x, candidate.z, settings);
     if (y < settings.waterLevel + 0.14) continue;
     const slope = Math.max(
@@ -105,6 +107,7 @@ function ashPlacements(settings: StudioSettings): AshPlacement[] {
       masks.secondaryOpen > 0.55
     ) continue;
     if (ecologyEraseInfluenceAt(x, z, settings, "Trees") > 0.28) continue;
+    if (structureClearanceAt(x, z, settings) > 0.08) continue;
     const y = terrainHeightAt(x, z, settings);
     if (y < settings.waterLevel + 0.14) continue;
     const slope = Math.max(
@@ -193,6 +196,11 @@ export function StructuredAshTrees({
     settings.foliageSpread,
     settings.islandSize,
     settings.terrainStyle,
+    settings.structureStyle,
+    settings.structureSeedOffset,
+    settings.structureDensity,
+    settings.structureScale,
+    settings.structureVariation,
     ecologyPaintSignature(settings, "Trees"),
   ].join("|");
   const placements = useMemo(() => ashPlacements(settings), [layoutKey]);

@@ -6,6 +6,8 @@ Little Landscapes contains source-derived adaptations or redistributed assets fr
 - Copyright (c) 2026 Christian Ortiz (Cortiz) — Stylized Components
 - Copyright (c) 2025 MatrixRex and Copyright (c) 2026 norio — three-stylized-water / Uber Stylized Water
 - Copyright (c) 2026 ZyFou — Procedural Terrains
+- Copyright (C) 2010-2014 Isaac Sukin — THREE.Terrain
+- Copyright (c) 2022 Maxim Gumin — MarkovJunior
 - Copyright (c) 2025 Misha Kiiatkin — Infinite Terrain
 - Copyright (c) 2026 owenyuwono — Dryad
 - Copyright (c) 2026 Sahil K — TPP Orbit Camera Controller
